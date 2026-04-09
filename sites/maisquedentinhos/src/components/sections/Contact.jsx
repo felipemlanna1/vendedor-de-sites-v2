@@ -97,7 +97,7 @@ export default function Contact() {
         <ScrollReveal direction="right">
           <div className="rounded-2xl overflow-hidden shadow-[var(--shadow-lg)] h-full min-h-[400px]">
             <iframe
-              src={`https://www.google.com/maps/embed/v1/place?key=AIzaSyBFw0Qbyq9zTFTd-tUY6dZWTgaQzuU17R8&q=${encodeURIComponent(siteData.address.full)}`}
+              src={`https://www.google.com/maps/embed/v1/place?key=${import.meta.env.VITE_GOOGLE_MAPS_KEY}&q=${encodeURIComponent(siteData.address.full)}`}
               width="100%"
               height="100%"
               style={{ border: 0, minHeight: '400px' }}

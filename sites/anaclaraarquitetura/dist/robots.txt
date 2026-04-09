@@ -1,3 +1,0 @@
-User-agent: *
-Allow: /
-Sitemap: https://anaclaraarquitetura.pages.dev/sitemap.xml

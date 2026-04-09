@@ -1,8 +1,15 @@
 .venv/
 .env
+.env.local
 ig_session.json
 leads/
 *.csv
 node_modules/
 __pycache__/
 *.pyc
+
+# Build outputs (rebuilt on deploy)
+sites/*/dist/
+
+# Playwright MCP logs (may capture secrets/session data)
+.playwright-mcp/

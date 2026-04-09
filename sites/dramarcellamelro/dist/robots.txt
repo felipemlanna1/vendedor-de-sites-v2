@@ -1,3 +1,0 @@
-User-agent: *
-Allow: /
-Sitemap: https://dramarcellamelro.com.br/sitemap.xml

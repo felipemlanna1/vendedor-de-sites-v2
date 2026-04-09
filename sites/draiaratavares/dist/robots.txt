@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://draiaratavares.com/sitemap.xml
