@@ -7,7 +7,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 STORAGE_PATH = Path("data/_state/ig-browser-state.json")
-SCREENSHOT_DIR = Path("data/reports/lead-saude-mg")
+SCREENSHOT_DIR = Path("data/reports/lead-influenciador-esportivo-florianopolis")
 
 def login_instagram():
     SCREENSHOT_DIR.mkdir(parents=True, exist_ok=True)

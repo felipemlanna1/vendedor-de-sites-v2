@@ -74,7 +74,7 @@ export default function Navbar({ content }) {
               className="text-sm bg-transparent border border-[var(--color-border)] px-3 py-1.5 cursor-pointer transition-colors duration-300 hover:border-[var(--color-primary)] flex items-center gap-1.5"
               style={{ fontFamily: 'var(--font-body)', color: 'var(--color-text-muted)' }}
             >
-              {i18n.language === 'pt-BR' ? '🇺🇸 English' : '🇧🇷 Português'}
+              {i18n.language === 'pt-BR' ? '🇧🇷 Português' : '🇺🇸 English'}
             </button>
 
             {/* CTA */}
@@ -96,7 +96,7 @@ export default function Navbar({ content }) {
               className="text-[10px] uppercase tracking-wider bg-transparent border border-[var(--color-border)] px-2 py-1 cursor-pointer"
               style={{ fontFamily: 'var(--font-body)', color: 'var(--color-text-muted)' }}
             >
-              {i18n.language === 'pt-BR' ? '🇺🇸 English' : '🇧🇷 Português'}
+              {i18n.language === 'pt-BR' ? '🇧🇷 Português' : '🇺🇸 English'}
             </button>
 
             <button

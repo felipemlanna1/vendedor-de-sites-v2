@@ -1,15 +1,13 @@
 # Phase 2 - Pesquisas Universais Report — enrich-lead — giovana-rafael
 
 ## Resultado
-9 data_points coletados. CNPJ 51.502.018/0001-22. Instagram @giovanarafael.arquitetura confirmado. Sem site oficial, sem LinkedIn, sem Facebook, sem avaliacoes.
+8 data_points coletados. Instagram @giovanarafael.arquitetura confirmado (1184 seg). Sem site, sem Facebook/LinkedIn. CNPJ baixado confirmado.
 
 ## Self-Check
-- [x] 5+ WebSearches executadas (7 total): PASS
-- [x] WebFetch em link relevante (Econodata): PASS
-- [x] discovered_urls populado: PASS
-- [x] data_points salvos no state: PASS
-- [x] Ausencias registradas (site, LinkedIn, Facebook, reviews): PASS
+- [x] WebSearches executadas (Instagram, CNPJ, presenca): PASS
+- [x] URLs descobertas (Instagram confirmado): PASS
+- [x] Data points salvos no state (8 pontos): PASS
 
 Overall: PASS
 
-Generated: 2026-04-08T00:17:37Z
+Generated: 2026-04-10T12:47:35Z

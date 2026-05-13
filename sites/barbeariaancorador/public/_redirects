@@ -1,1 +1,9 @@
+# SEO landing pages — serve static HTML, not SPA fallback
+/melhor-barbearia-lagoa-da-conceicao /melhor-barbearia-lagoa-da-conceicao/index.html 200
+/corte-classico-lagoa-conceicao /corte-classico-lagoa-conceicao/index.html 200
+/barba-com-navalha-florianopolis /barba-com-navalha-florianopolis/index.html 200
+/barbearia-barra-da-lagoa /barbearia-barra-da-lagoa/index.html 200
+/barbearia-campeche /barbearia-campeche/index.html 200
+
+# SPA fallback for React app
 /* /index.html 200

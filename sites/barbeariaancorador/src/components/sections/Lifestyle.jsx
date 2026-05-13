@@ -1,168 +1,290 @@
-import { useEffect, useRef } from 'react'
+import { useRef, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 
 gsap.registerPlugin(ScrollTrigger)
 
-const IMAGES = [
-  { image: '/images/navalha-ritual.jpg', alt: 'Ritual da navalha na barbearia clássica' },
-  { image: '/images/sucata-tradicao.jpg', alt: 'Sucata barbeiro clássico com cliente' },
-  { image: '/images/conexao-genuina.webp', alt: 'Conexão genuína na Barbearia Ancorador' },
+/**
+ * Lifestyle — Cultura & Estilo (Horizontal Scroll Showstopper)
+ *
+ * 3 chapters with fullscreen photos, circular clip-path reveals,
+ * content wipe-in, and progress bar. Adapted from v2's S3Ritual
+ * but using Lifestyle content (Ritual, Tradição, Conexão).
+ */
+
+const CHAPTERS = [
+  { image: '/images/navalha-ritual.jpg', alt: 'Ritual da navalha na barbearia clássica', position: 'center' },
+  { image: '/images/sucata-tradicao.jpg', alt: 'Sucata barbeiro clássico com cliente', position: 'center top' },
+  { image: '/images/conexao-genuina.webp', alt: 'Conexão genuína na Barbearia Ancorador', position: '35% center' },
 ]
 
 export default function Lifestyle() {
   const { t } = useTranslation()
-  const BLOCKS = [
-    { label: t('lifestyle.block1Label'), title: t('lifestyle.block1Title'), description: t('lifestyle.block1Desc'), ...IMAGES[0] },
-    { label: t('lifestyle.block2Label'), title: t('lifestyle.block2Title'), description: t('lifestyle.block2Desc'), ...IMAGES[1] },
-    { label: t('lifestyle.block3Label'), title: t('lifestyle.block3Title'), description: t('lifestyle.block3Desc'), ...IMAGES[2] },
-  ]
   const sectionRef = useRef(null)
-  const imageRefs = useRef([])
+  const trackRef = useRef(null)
+  const progressRef = useRef(null)
+  const [activeChapter, setActiveChapter] = useState(0)
+
+  const blocks = [
+    { label: t('lifestyle.block1Label'), title: t('lifestyle.block1Title'), desc: t('lifestyle.block1Desc') },
+    { label: t('lifestyle.block2Label'), title: t('lifestyle.block2Title'), desc: t('lifestyle.block2Desc') },
+    { label: t('lifestyle.block3Label'), title: t('lifestyle.block3Title'), desc: t('lifestyle.block3Desc') },
+  ]
 
   useEffect(() => {
+    const section = sectionRef.current
+    const track = trackRef.current
+    const progress = progressRef.current
+    if (!section || !track) return
+
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (prefersReduced) return
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+    if (prefersReduced || isIOS) return
+
+    track.style.width = `${blocks.length * 100}vw`
+
+    const chapters = track.querySelectorAll('.lifestyle-chapter')
+    const totalChapters = chapters.length
 
     const ctx = gsap.context(() => {
-      // Section title
-      gsap.fromTo('.lifestyle-title',
-        { opacity: 0, y: 40 },
-        { opacity: 1, y: 0, duration: 1, ease: 'power3.out',
-          scrollTrigger: { trigger: '.lifestyle-title', start: 'top 85%', once: true }
-        }
-      )
-
-      // Each block reveal with stagger
-      document.querySelectorAll('.lifestyle-block').forEach((block, i) => {
-        const textEl = block.querySelector('.lifestyle-text')
-        const imageEl = block.querySelector('.lifestyle-image')
-
-        gsap.fromTo(textEl,
-          { opacity: 0, x: i % 2 === 0 ? 40 : -40 },
-          { opacity: 1, x: 0, duration: 0.8, ease: 'power3.out',
-            scrollTrigger: { trigger: block, start: 'top 75%', once: true }
-          }
-        )
-
-        gsap.fromTo(imageEl,
-          { opacity: 0, x: i % 2 === 0 ? -40 : 40 },
-          { opacity: 1, x: 0, duration: 0.8, ease: 'power3.out',
-            scrollTrigger: { trigger: block, start: 'top 75%', once: true }
-          }
-        )
-      })
-
-      // Parallax on images
-      imageRefs.current.forEach((img) => {
-        if (!img) return
-        gsap.to(img, {
-          yPercent: -10,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: img.parentElement,
-            start: 'top bottom',
-            end: 'bottom top',
-            scrub: true,
+      // Main horizontal scroll pin + scrub
+      const scrollTween = gsap.to(track, {
+        x: () => -(track.scrollWidth - window.innerWidth),
+        ease: 'none',
+        scrollTrigger: {
+          trigger: section,
+          pin: true,
+          scrub: 1,
+          end: () => `+=${track.scrollWidth - window.innerWidth}`,
+          invalidateOnRefresh: true,
+          pinType: 'fixed',
+          onUpdate: (self) => {
+            if (progress) {
+              progress.style.width = `${self.progress * 100}%`
+            }
+            const chapter = Math.floor(self.progress * totalChapters)
+            setActiveChapter(Math.min(chapter, totalChapters - 1))
           },
-        })
+        },
       })
-    }, sectionRef)
+
+      // Circular clip-path reveals for each chapter's photo
+      chapters.forEach((chapter, i) => {
+        if (i === 0) return
+        const photo = chapter.querySelector('.lifestyle-photo')
+        if (!photo) return
+
+        gsap.fromTo(
+          photo,
+          { clipPath: 'circle(0% at 50% 50%)' },
+          {
+            clipPath: 'circle(75% at 50% 50%)',
+            duration: 0.8,
+            ease: 'power2.out',
+            scrollTrigger: {
+              trigger: chapter,
+              containerAnimation: scrollTween,
+              start: 'left 80%',
+              end: 'left 30%',
+              scrub: 1,
+            },
+          }
+        )
+      })
+
+      // Content reveal for each chapter
+      chapters.forEach((chapter) => {
+        const contentEl = chapter.querySelector('.lifestyle-content')
+        if (!contentEl) return
+
+        gsap.fromTo(
+          contentEl,
+          { clipPath: 'inset(0 100% 0 0)', x: 40 },
+          {
+            clipPath: 'inset(0 0% 0 0)',
+            x: 0,
+            ease: 'power3.out',
+            scrollTrigger: {
+              trigger: chapter,
+              containerAnimation: scrollTween,
+              start: 'left 70%',
+              end: 'left 40%',
+              scrub: 1,
+            },
+          }
+        )
+      })
+
+      // Decorative line draw for each chapter
+      chapters.forEach((chapter) => {
+        const line = chapter.querySelector('.chapter-line')
+        if (!line) return
+
+        gsap.fromTo(
+          line,
+          { scaleX: 0 },
+          {
+            scaleX: 1,
+            scrollTrigger: {
+              trigger: chapter,
+              containerAnimation: scrollTween,
+              start: 'left 55%',
+              end: 'left 30%',
+              scrub: 1,
+            },
+          }
+        )
+      })
+    }, section)
 
     return () => ctx.revert()
   }, [])
 
+  const bgColors = ['#0A0A0A', '#0C0B09', '#0E0D0B']
+
   return (
     <section
+      id="lifestyle"
       ref={sectionRef}
-      className="relative py-16 md:py-24 lg:py-32"
-      style={{ background: 'var(--color-background)' }}
+      className="relative"
+      style={{
+        background: bgColors[activeChapter] || 'var(--color-background)',
+        transition: 'background 0.6s ease',
+      }}
     >
-      <div className="max-w-6xl mx-auto px-8 md:px-16">
-        {/* Section title */}
-        <div className="text-center mb-16 md:mb-20">
-          <span
-            className="lifestyle-title block text-xs uppercase tracking-[0.3em] mb-3 opacity-0"
-            style={{ fontFamily: 'var(--font-display)', color: 'var(--color-text-muted)' }}
-          >
-            {t('lifestyle.sectionTitle')}
-          </span>
-          <div
-            className="w-12 h-px mx-auto opacity-0 lifestyle-title"
-            style={{ background: 'var(--color-primary)' }}
-          />
-        </div>
-
-        {/* Alternating blocks */}
-        <div className="space-y-20 md:space-y-28">
-          {BLOCKS.map((block, i) => {
-            const isReversed = i % 2 !== 0
+      {/* Overflow wrapper */}
+      <div style={{ overflow: 'hidden', width: '100%', maxWidth: '100vw' }}>
+        <div
+          ref={trackRef}
+          className="lifestyle-track flex h-screen will-change-transform"
+          style={{ width: '100vw' }}
+        >
+          {blocks.map((block, i) => {
+            const isFirst = i === 0
 
             return (
               <div
                 key={i}
-                className={`lifestyle-block grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12 lg:gap-16 items-center`}
+                className="lifestyle-chapter relative h-full shrink-0"
+                style={{ width: '100vw' }}
               >
-                {/* Image */}
+                {/* Background photo */}
                 <div
-                  className={`lifestyle-image relative overflow-hidden rounded-sm aspect-[4/5] md:aspect-[3/4] opacity-0 ${
-                    isReversed ? 'md:order-2' : ''
-                  }`}
-                >
-                  <img
-                    ref={(el) => (imageRefs.current[i] = el)}
-                    src={block.image}
-                    alt={block.alt}
-                    className="w-full h-[120%] object-cover"
-                    loading="lazy"
-                  />
-                  {/* Subtle gold gradient overlay */}
-                  <div
-                    className="absolute inset-0 pointer-events-none"
-                    style={{
-                      background: 'linear-gradient(to top, rgba(10, 10, 10, 0.4) 0%, transparent 40%)',
-                    }}
-                  />
-                </div>
+                  className="lifestyle-photo absolute inset-0"
+                  role="img"
+                  aria-label={CHAPTERS[i].alt}
+                  style={{
+                    backgroundImage: `url(${CHAPTERS[i].image})`,
+                    backgroundSize: 'cover',
+                    backgroundPosition: CHAPTERS[i].position || 'center',
+                    ...(isFirst ? {} : { clipPath: 'circle(0% at 50% 50%)' }),
+                  }}
+                />
 
-                {/* Text */}
+                {/* Gradient overlay — darker right for text */}
                 <div
-                  className={`lifestyle-text opacity-0 ${
-                    isReversed ? 'md:order-1 md:text-right' : ''
-                  }`}
-                >
-                  <span
-                    className="block text-xs uppercase tracking-[0.25em] mb-4"
-                    style={{ fontFamily: 'var(--font-display)', color: 'var(--color-primary)' }}
-                  >
-                    {block.label}
-                  </span>
+                  className="absolute inset-0 hidden md:block"
+                  style={{
+                    background: 'linear-gradient(to right, rgba(10,10,10,0.15) 0%, rgba(10,10,10,0.7) 35%, rgba(10,10,10,0.9) 55%, rgba(10,10,10,0.95) 100%)',
+                  }}
+                />
 
-                  <h3
-                    className="text-2xl md:text-3xl lg:text-4xl uppercase tracking-[0.1em] mb-6"
-                    style={{ fontFamily: 'var(--font-display)', color: 'var(--color-text-primary)' }}
-                  >
-                    {block.title}
-                  </h3>
+                {/* Mobile gradient — bottom-heavy */}
+                <div
+                  className="absolute inset-0 md:hidden"
+                  style={{
+                    background: 'linear-gradient(to bottom, rgba(10,10,10,0.1) 0%, rgba(10,10,10,0.8) 45%, rgba(10,10,10,0.95) 100%)',
+                  }}
+                />
 
-                  <p
-                    className="text-base md:text-lg leading-relaxed"
-                    style={{ fontFamily: 'var(--font-body)', color: 'var(--color-text-secondary)' }}
-                  >
-                    {block.description}
-                  </p>
+                {/* Content overlay */}
+                <div className="lifestyle-content relative z-[3] h-full flex flex-col justify-end pb-24 px-8 md:justify-center md:pb-0 md:items-end">
+                  <div className="md:w-[45%] md:pr-12 lg:pr-20">
+                    {/* Label */}
+                    <span
+                      className="block text-xs uppercase tracking-[0.3em] mb-4"
+                      style={{ color: 'var(--color-primary)', fontFamily: 'var(--font-display)' }}
+                    >
+                      {block.label}
+                    </span>
 
-                  {/* Decorative line */}
-                  <div
-                    className={`w-12 h-px mt-6 ${isReversed ? 'md:ml-auto' : ''}`}
-                    style={{ background: 'var(--color-primary)', opacity: 0.4 }}
-                  />
+                    {/* Title */}
+                    <h3
+                      className="uppercase tracking-[0.1em] leading-[0.95] mb-6"
+                      style={{
+                        color: 'var(--color-text-primary)',
+                        fontFamily: 'var(--font-display)',
+                        fontSize: 'clamp(2rem, 5vw, 4rem)',
+                      }}
+                    >
+                      {block.title}
+                    </h3>
+
+                    {/* Decorative line */}
+                    <div
+                      className="chapter-line w-16 h-[2px] mb-6 origin-left"
+                      style={{ background: 'var(--color-primary)', opacity: 0.6, transform: 'scaleX(0)' }}
+                    />
+
+                    {/* Description */}
+                    <p
+                      className="text-base md:text-lg leading-relaxed max-w-[440px]"
+                      style={{
+                        fontFamily: 'var(--font-body)',
+                        color: 'var(--color-text-secondary)',
+                        lineHeight: 1.8,
+                      }}
+                    >
+                      {block.desc}
+                    </p>
+                  </div>
                 </div>
               </div>
             )
           })}
         </div>
+      </div>
+
+      {/* Section label — top center */}
+      <p
+        className="absolute top-6 left-1/2 -translate-x-1/2 z-[10] text-center tracking-[0.3em] uppercase text-xs"
+        style={{ color: 'var(--color-primary)', opacity: 0.6, fontFamily: 'var(--font-display)' }}
+      >
+        {t('lifestyle.sectionTitle')}
+      </p>
+
+      {/* Progress line at bottom */}
+      <div
+        className="absolute bottom-0 left-0 right-0 z-[10]"
+        style={{ height: '2px', background: 'rgba(200,164,92,0.15)' }}
+      >
+        <div
+          ref={progressRef}
+          style={{
+            height: '100%',
+            width: '0%',
+            background: 'var(--color-primary)',
+            transition: 'width 0.05s linear',
+          }}
+        />
+      </div>
+
+      {/* Chapter indicator */}
+      <div className="absolute bottom-6 right-8 z-[10] flex items-center gap-2">
+        <span
+          className="tracking-[0.15em] uppercase text-sm"
+          style={{ color: 'var(--color-text-muted)', fontFamily: 'var(--font-display)' }}
+        >
+          {t('lifestyle.sectionTitle')}
+        </span>
+        <span
+          className="font-bold text-lg"
+          style={{ color: 'var(--color-primary)', fontFamily: 'var(--font-display)' }}
+        >
+          {String(activeChapter + 1).padStart(2, '0')}/{String(blocks.length).padStart(2, '0')}
+        </span>
       </div>
     </section>
   )

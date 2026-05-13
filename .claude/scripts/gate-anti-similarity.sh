@@ -34,28 +34,43 @@ fail() {
   fi
 }
 
-# --- Navbar pattern check (always runs) ---
-echo "=== NAVBAR PATTERN ==="
-LAST_NAVBAR=$(ls -td "$BASE"/sites/*/src/components/layout/Navbar.jsx 2>/dev/null | grep -v "$LEAD_ID" | head -1)
-if [ -f "$LAST_NAVBAR" ] && [ -f "$CURRENT/src/components/layout/Navbar.jsx" ]; then
-  LAST_SITE=$(echo "$LAST_NAVBAR" | sed 's|.*/sites/||;s|/src/.*||')
-  LAST_FIXED=$(grep -c "fixed\|sticky" "$LAST_NAVBAR" 2>/dev/null || true)
-  LAST_TRANSPARENT=$(grep -c "transparent\|bg-transparent\|backdrop" "$LAST_NAVBAR" 2>/dev/null || true)
-  CURR_FIXED=$(grep -c "fixed\|sticky" "$CURRENT/src/components/layout/Navbar.jsx" 2>/dev/null || true)
-  CURR_TRANSPARENT=$(grep -c "transparent\|bg-transparent\|backdrop" "$CURRENT/src/components/layout/Navbar.jsx" 2>/dev/null || true)
-  echo "  Last ($LAST_SITE): fixed=$LAST_FIXED transparent=$LAST_TRANSPARENT"
-  echo "  Current ($LEAD_ID): fixed=$CURR_FIXED transparent=$CURR_TRANSPARENT"
+# --- Navigation pattern check (always runs) ---
+echo "=== NAVIGATION PATTERN ==="
+# Scan layout/ directory for navigation patterns instead of just Navbar.jsx
+LAST_LAYOUT_DIR=$(ls -td "$BASE"/sites/*/src/components/layout/ 2>/dev/null | grep -v "$LEAD_ID" | head -1)
+CURR_LAYOUT_DIR="$CURRENT/src/components/layout"
 
-  # Detect if both are same pattern (both fixed+transparent or both fixed+opaque)
-  if [ "$LAST_FIXED" -gt 0 ] && [ "$CURR_FIXED" -gt 0 ] && [ "$LAST_TRANSPARENT" -gt 0 ] && [ "$CURR_TRANSPARENT" -gt 0 ]; then
-    fail "Navbar uses same fixed+transparent pattern as last site ($LAST_SITE). Change style."
-  elif [ "$LAST_FIXED" -gt 0 ] && [ "$CURR_FIXED" -gt 0 ] && [ "$LAST_TRANSPARENT" -eq 0 ] && [ "$CURR_TRANSPARENT" -eq 0 ]; then
-    fail "Navbar uses same fixed+opaque pattern as last site ($LAST_SITE). Change style."
+if [ -d "$LAST_LAYOUT_DIR" ] && [ -d "$CURR_LAYOUT_DIR" ]; then
+  LAST_SITE=$(echo "$LAST_LAYOUT_DIR" | sed 's|.*/sites/||;s|/src/.*||')
+
+  # Detect navigation patterns in any layout file
+  LAST_NAV_PATTERN=""
+  grep -rl "chapter\|dots\|markers" "$LAST_LAYOUT_DIR"/*.jsx 2>/dev/null && LAST_NAV_PATTERN="${LAST_NAV_PATTERN}chapter-dots "
+  grep -rl "sidebar\|side-nav" "$LAST_LAYOUT_DIR"/*.jsx 2>/dev/null && LAST_NAV_PATTERN="${LAST_NAV_PATTERN}sidebar "
+  grep -rl "overlay.*menu\|fullscreen.*menu" "$LAST_LAYOUT_DIR"/*.jsx 2>/dev/null && LAST_NAV_PATTERN="${LAST_NAV_PATTERN}overlay-menu "
+  grep -rl "fixed top-0\|fixed left-0\|sticky" "$LAST_LAYOUT_DIR"/*.jsx 2>/dev/null && LAST_NAV_PATTERN="${LAST_NAV_PATTERN}fixed "
+  grep -rl "backdrop-blur" "$LAST_LAYOUT_DIR"/*.jsx 2>/dev/null && LAST_NAV_PATTERN="${LAST_NAV_PATTERN}backdrop-blur "
+
+  CURR_NAV_PATTERN=""
+  grep -rl "chapter\|dots\|markers" "$CURR_LAYOUT_DIR"/*.jsx 2>/dev/null && CURR_NAV_PATTERN="${CURR_NAV_PATTERN}chapter-dots "
+  grep -rl "sidebar\|side-nav" "$CURR_LAYOUT_DIR"/*.jsx 2>/dev/null && CURR_NAV_PATTERN="${CURR_NAV_PATTERN}sidebar "
+  grep -rl "overlay.*menu\|fullscreen.*menu" "$CURR_LAYOUT_DIR"/*.jsx 2>/dev/null && CURR_NAV_PATTERN="${CURR_NAV_PATTERN}overlay-menu "
+  grep -rl "fixed top-0\|fixed left-0\|sticky" "$CURR_LAYOUT_DIR"/*.jsx 2>/dev/null && CURR_NAV_PATTERN="${CURR_NAV_PATTERN}fixed "
+  grep -rl "backdrop-blur" "$CURR_LAYOUT_DIR"/*.jsx 2>/dev/null && CURR_NAV_PATTERN="${CURR_NAV_PATTERN}backdrop-blur "
+
+  echo "  Last ($LAST_SITE): $LAST_NAV_PATTERN"
+  echo "  Current ($LEAD_ID): $CURR_NAV_PATTERN"
+
+  # Compare normalized patterns
+  LAST_SORTED=$(echo "$LAST_NAV_PATTERN" | tr ' ' '\n' | sort | tr '\n' ' ')
+  CURR_SORTED=$(echo "$CURR_NAV_PATTERN" | tr ' ' '\n' | sort | tr '\n' ' ')
+  if [ -n "$LAST_SORTED" ] && [ -n "$CURR_SORTED" ] && [ "$LAST_SORTED" = "$CURR_SORTED" ]; then
+    fail "Navigation uses same pattern as last site ($LAST_SITE): $CURR_NAV_PATTERN. Change style."
   else
-    echo "OK: Navbar has different pattern from last site"
+    echo "OK: Navigation has different pattern from last site"
   fi
 else
-  echo "INFO: No previous navbar to compare (or current navbar missing)"
+  echo "INFO: No previous layout to compare (or current layout missing)"
 fi
 
 if [ "$NAVBAR_ONLY" = true ]; then
@@ -158,26 +173,31 @@ if [ -d "$CURRENT/src/components" ]; then
   fi
 fi
 
-# --- Hero layout different from last site ---
+# --- S1/Hero layout different from last site ---
 echo ""
-echo "=== HERO LAYOUT ==="
-LAST_HERO=$(ls -td "$BASE"/sites/*/src/components/sections/Hero.jsx 2>/dev/null | grep -v "$LEAD_ID" | head -1)
-if [ -f "$LAST_HERO" ] && [ -f "$CURRENT/src/components/sections/Hero.jsx" ]; then
-  LAST_SPLIT=$(grep -c "md:flex-row\|grid-cols-2" "$LAST_HERO" 2>/dev/null || true)
-  CURR_SPLIT=$(grep -c "md:flex-row\|grid-cols-2" "$CURRENT/src/components/sections/Hero.jsx" 2>/dev/null || true)
-  LAST_FULL=$(grep -c "min-h-screen\|min-h-\[100" "$LAST_HERO" 2>/dev/null || true)
-  CURR_FULL=$(grep -c "min-h-screen\|min-h-\[100" "$CURRENT/src/components/sections/Hero.jsx" 2>/dev/null || true)
+echo "=== S1/HERO LAYOUT ==="
+# Try S1*.jsx first, fall back to Hero.jsx
+LAST_S1=$(ls -td "$BASE"/sites/*/src/components/sections/S1*.jsx 2>/dev/null | grep -v "$LEAD_ID" | head -1)
+[ -z "$LAST_S1" ] && LAST_S1=$(ls -td "$BASE"/sites/*/src/components/sections/Hero.jsx 2>/dev/null | grep -v "$LEAD_ID" | head -1)
+CURR_S1=$(ls "$CURRENT"/src/components/sections/S1*.jsx 2>/dev/null | head -1)
+[ -z "$CURR_S1" ] && CURR_S1="$CURRENT/src/components/sections/Hero.jsx"
 
-  LAST_SITE=$(echo "$LAST_HERO" | sed 's|.*/sites/||;s|/src/.*||')
+if [ -f "$LAST_S1" ] && [ -f "$CURR_S1" ]; then
+  LAST_SPLIT=$(grep -c "md:flex-row\|grid-cols-2" "$LAST_S1" 2>/dev/null || true)
+  CURR_SPLIT=$(grep -c "md:flex-row\|grid-cols-2" "$CURR_S1" 2>/dev/null || true)
+  LAST_FULL=$(grep -c "min-h-screen\|min-h-\[100" "$LAST_S1" 2>/dev/null || true)
+  CURR_FULL=$(grep -c "min-h-screen\|min-h-\[100" "$CURR_S1" 2>/dev/null || true)
+
+  LAST_SITE=$(echo "$LAST_S1" | sed 's|.*/sites/||;s|/src/.*||')
   if [ "$LAST_SPLIT" -gt 0 ] && [ "$CURR_SPLIT" -gt 0 ]; then
-    fail "Hero uses split layout — same as last site ($LAST_SITE). Change to another layout."
+    fail "S1/Hero uses split layout — same as last site ($LAST_SITE). Change to another layout."
   elif [ "$LAST_FULL" -gt 0 ] && [ "$CURR_FULL" -gt 0 ] && [ "$LAST_SPLIT" -eq 0 ] && [ "$CURR_SPLIT" -eq 0 ]; then
-    fail "Hero uses fullscreen layout — same as last site ($LAST_SITE). Change to another layout."
+    fail "S1/Hero uses fullscreen layout — same as last site ($LAST_SITE). Change to another layout."
   else
-    echo "OK: Hero has different layout from last site ($LAST_SITE)"
+    echo "OK: S1/Hero has different layout from last site ($LAST_SITE)"
   fi
 else
-  echo "INFO: No previous hero to compare (or current hero missing)"
+  echo "INFO: No previous S1/hero to compare (or current S1/hero missing)"
 fi
 
 # --- Final verdict ---

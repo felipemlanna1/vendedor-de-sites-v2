@@ -9,7 +9,8 @@
     "book": "Agendar"
   },
   "hero": {
-    "scroll": "Desça para embarcar"
+    "scroll": "Desça para embarcar",
+    "welcome": "Bem-vindo a bordo."
   },
   "about": {
     "title": "Nossa Viagem",
@@ -34,7 +35,8 @@
     "combo": "Combo",
     "promoLabel": "Promoção",
     "promo": "10% de desconto no primeiro corte",
-    "bookCta": "Agende pelo WhatsApp"
+    "bookCta": "Agende pelo WhatsApp",
+    "scrollHint": "Role para explorar o ritual"
   },
   "products": {
     "label": "Revenda Oficial",

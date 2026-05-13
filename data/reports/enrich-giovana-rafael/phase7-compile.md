@@ -1,17 +1,17 @@
-# Phase 7 - Compilacao Final Report — enrich-lead — giovana-rafael
+# Phase 7 - Compile & Save Report — enrich-lead — giovana-rafael
 
 ## Resultado
-Briefing completo. Sales score 7/10. 22 data_points. Salvo no vendedor.db (id=22).
+Briefing completo salvo no vendedor.db (ID 22). Score: 8/10. 31 data_points. 11 imagens capturadas via Playwright.
 
 ## Self-Check
 - [x] Brand analysis completa: PASS
-- [x] Concorrentes buscados (3 encontrados): PASS
-- [x] JSON completo montado com todos data_points: PASS
-- [x] Sales score calculado (7/10): PASS
+- [x] Concorrentes buscados (3+): PASS
+- [x] JSON completo com 31 data_points: PASS
+- [x] Sales score calculado (8/10): PASS
 - [x] Summary escrito em portugues: PASS
-- [x] Salvo no vendedor.db: PASS
-- [x] State file marcado como completo: PASS
+- [x] Salvo no vendedor.db (ID 22 atualizado): PASS
+- [x] State file marcado completo: PASS
 
 Overall: PASS
 
-Generated: 2026-04-08T00:22:08Z
+Generated: 2026-04-10T12:57:19Z

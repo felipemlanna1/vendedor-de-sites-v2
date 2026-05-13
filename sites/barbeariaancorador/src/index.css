@@ -17,6 +17,25 @@ body {
   color: var(--color-background);
 }
 
+/* iOS-only: Lifestyle loses horizontal pin → render chapters stacked vertically.
+   Clip-path reveals disabled since IO-based animation replaces them. */
+html.ios-mode .lifestyle-photo { clip-path: none !important; }
+html.ios-mode .lifestyle-track { flex-direction: column !important; height: auto !important; }
+html.ios-mode .lifestyle-chapter { width: 100% !important; height: 80vh !important; }
+
+/* iOS-only: class-based reveal. Browsers apply transition reliably across class changes. */
+html.ios-mode .ios-reveal {
+  opacity: 0 !important;
+  transform: translate3d(0, 28px, 0) !important;
+  transition: opacity 0.9s cubic-bezier(0.22,1,0.36,1), transform 0.9s cubic-bezier(0.22,1,0.36,1) !important;
+  will-change: opacity, transform;
+}
+html.ios-mode .ios-reveal.ios-revealed {
+  opacity: 1 !important;
+  transform: translate3d(0, 0, 0) !important;
+}
+
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

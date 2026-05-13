@@ -594,7 +594,7 @@ async def validate():
 
             # Toggle idioma
             try:
-                toggle = page.locator("button:has-text('EN'), button:has-text('PT')")
+                toggle = page.locator("button:has-text('EN'), button:has-text('PT')").locator("visible=true")
                 if await toggle.count() > 0:
                     await toggle.first.click()
                     await page.wait_for_timeout(1000)

@@ -1,166 +1,86 @@
 ---
 name: site-phase-3
-description: "Creative concept, design system, and per-section technical blueprint for a premium React website build"
+description: "Phase 3 — Split into 3a (Emotional Concept) + 3b (Technical Translator). DO NOT INVOKE directly — the orchestrator launches 3a and 3b as separate agents with isolated contexts to prevent distributional convergence."
 user-invocable: false
-allowed-tools: WebSearch, WebFetch, Read, Bash, mcp__playwright__*, mcp__stock-images__*, mcp__mcp-pexels__*, mcp__pixabay__*, mcp__freepik__*
+allowed-tools: Read, Bash
 model: opus
 effort: high
 context: fork
 ---
 
-# Phase 3 — Creative Concept + Technical Blueprint
+# Phase 3 — DEPRECATED (split into 3a + 3b)
 
-## Objective
+## Status
 
-Define the complete creative direction and per-section technical blueprint for the site. This phase produces `mapa-encantamento.md` — the single artifact that governs ALL decisions in subsequent phases. Phase 6 MUST implement exactly what this blueprint specifies.
+This skill has been **split into two separate skills** as of 2026-04-09 to combat distributional convergence and local-maxima shift in technical decisions. Do NOT invoke this skill directly.
 
-## Required Reading
+## Why the split
 
-Load these references before starting:
+Research identified 8 failure points in the originality system. The most critical was that Phase 3 produced conceito + decisao tecnica in a single context, causing the agent to unconsciously choose concepts that fit the default technical patterns it already knew. Evidence: the last 5 sites used identical navbar/hero/stack patterns despite different "creative concepts".
+
+Splitting into two isolated agents forces the Technical Translator (3b) to genuinely translate a concept it did not create, rather than fabricating a concept that fits its default toolkit.
+
+## New architecture
 
 ```
-Read: sites/_templates/creative-guidelines.md
-Read: .claude/skills/taste-skill/SKILL.md
-Read: .claude/skills/frontend-design/SKILL.md
+Phase 3a — Emotional Concept Architect
+  Input: briefing + Phase 2 immersion
+  Output: concept.md (emotional only, NO technical decisions)
+  Context: isolated — does NOT load taste-skill or frontend-design
+  Skill: /site-phase-3a
+
+       ↓ (concept.md)
+
+Phase 3b — Technical Translator
+  Input: concept.md (ONLY — not briefing, not Phase 2)
+  Output: blueprint.md (technical with Verbalized Sampling)
+  Context: isolated — loads taste-skill, frontend-design, recent-decisions.md
+  Skill: /site-phase-3b
 ```
 
-**Available component MCPs for the build:**
-- `magic-ui` — animated React components (blur-fade, aurora-text, marquee, grid backgrounds)
-- `aceternity-ui` — 100+ premium components (parallax, 3D cards, spotlights, text effects)
-- `shadcn-ui` — solid base of accessible components
+## For the orchestrator (site-builder agent)
 
-## Pre-Gate — Anti-Repetition Scan
+When site-builder reaches Phase 3, it MUST launch TWO agents sequentially:
 
-**BEFORE any creative decision**, run the anti-similarity scan to discover banned fonts, hero layouts, UI components, and navbar patterns from the last 3 sites:
+1. **Agent 3a** with `model: opus`, invoking skill `/site-phase-3a`
+   - Return: confirmation that concept.md exists and passes the 3a exit gate
 
+2. **Agent 3b** with `model: opus`, invoking skill `/site-phase-3b`
+   - Context: receives concept.md path as input
+   - Return: confirmation that blueprint.md exists with Verbalized Sampling Record, Divergence Statements, and passes the 3b exit gate
+
+Between 3a and 3b, orchestrator runs:
 ```bash
-bash .claude/scripts/gate-anti-similarity.sh $LEAD_ID --report-only
+bash .claude/scripts/gate-reference-evidence.sh $LEAD_ID
 ```
 
-Save the output. ANY decision that repeats a banned item will be rejected by the exit gate.
-
-## Step 1 — Discover Unique References via WebSearch
-
-**The PRIMARY source of references is the WEB, not a static catalog.**
-
-Run creative WebSearches based on THIS client's unique concept:
-
-1. **Emotional concept search:**
-   WebSearch: "[client concept/theme] website design inspiration"
-
-2. **Desired experience search:**
-   WebSearch: "[experience type] web animation award"
-
-3. **Visual differentiator search:**
-   WebSearch: "[unique visual element] interactive website"
-
-From results, select sites that solve something relevant for THIS client.
-
-**SUPPLEMENTARY:** Load the curated catalog for additional references:
-```
-Read: sites/_templates/design-references.md
-```
-
-For each reference site, answer ONE question: **"What does this site do that creates an emotion in the visitor?"**
-
-## Step 2 — Navigate and Study References (MANDATORY)
-
-**Cascade strategy (try in order, only fall through if previous fails):**
-
-**Level A — Real navigation (preferred):**
-1. `browser_navigate` to the URL
-2. `browser_take_screenshot` — SEE the page
-3. Answer: what emotion? How? What surprised you?
-
-**Level B — WebFetch (if browser fails)**
-**Level C — Pure search (last resort)**
-
-**ANTI-RATIONALIZATION:** "I already have enough data" without having SEEN the sites = Phase 3 FAILED.
-
-## Step 3 — Build the Blueprint
-
-Create the blueprint artifact following the standardized template:
-
-```
-Read: sites/_templates/blueprint-template.md
-```
-
-The blueprint MUST contain all five parts:
-- **Part A** — Emotional Map (concept, narrative, references learned, aesthetic direction)
-- **Part B** — Technical Blueprint per Section (LAYOUT + ENTRY ANIMATION + VISUAL TECHNIQUE for each)
-- **Part C** — Animation Budget (1 showstopper, 2-3 supporting, baseline)
-- **Part D** — Design System (semantic color tokens, @fontsource typography, 8px grid spacing)
-- **Part E** — Signature Element (unique visual element only THIS client can have)
-
-### Design System Rules
-
-**Colors** — semantic named tokens derived from the concept:
-- NO generic names (primary, secondary, accent)
-- USE names reflecting the concept (e.g., for "forest": `--canopy`, `--moss`, `--sunbeam`)
-- 6-12 tokens. MUST include: 1 background, 1 text-primary, 1 CTA accent
-- Contrast WCAG AA: 4.5:1 normal text, 3:1 large text
-- If briefing has colors, use as base. Avoid repetition with competitors.
-
-**Typography** — @fontsource packages (exact npm names):
-- 1-3 fonts (display + body, optionally accent/mono)
-- Based on THIS individual client's tone
-- NEVER use fonts from section 3.0 banned list
-- NEVER use Inter, Roboto, Arial (generic — taste-skill Section 7)
-
-**Spacing:** 8px grid, responsive, max-width appropriate to concept.
-
-## Step 4 — Source Stock Images
-
-If the concept needs images the briefing does NOT have, use MCPs:
-- `mcp__stock-images`, `mcp__mcp-pexels`, `mcp__pixabay`, `mcp__freepik`
-
-Search by the CREATIVE CONCEPT, not by niche.
-
-**NEVER for:** professional's photo, storefront, products, team, logo (deceives visitors).
-**If no real photo AND stock is inappropriate:** Bold typographic design instead.
-
-## Step 5 — Evaluate Floating CTA Need
-
-Analyze contact channels and expected visitor behavior. Document the decision with justification.
-
-## Step 6 — Define Site Sections
-
-- Each section: name, emotional purpose, content, layout (from blueprint)
-- NOT a fixed list. Order follows the emotional journey.
-- Rich material: social proof, value demonstration, progressive CTAs.
-
-## Verification
-
-Present to the user: concept, colors, fonts, blueprint, section list.
-
-Save everything to: `sites/$LEAD_ID/mapa-encantamento.md`
-
-## Exit Gate (blocking)
-
+After 3b completes, orchestrator runs:
 ```bash
 bash .claude/scripts/gate-blueprint.sh $LEAD_ID
 ```
 
-## Constraints
+## Why this matters
 
-| Constraint | Enforced by |
-|---|---|
-| No font reuse from last 3 sites | `gate-anti-similarity.sh` + `gate-blueprint.sh` |
-| No generic fonts (Inter, Roboto, Arial) | `gate-blueprint.sh` |
-| Every section has LAYOUT + ENTRY ANIMATION + VISUAL TECHNIQUE | `gate-blueprint.sh` (min 5 layouts) |
-| No 2 consecutive sections share layout type | Phase 6 verification |
-| Animation budget defined (SHOWSTOPPER present) | `gate-blueprint.sh` |
-| Semantic color token names (not primary/secondary) | Manual review |
-| References actually navigated, not just searched | Anti-rationalization rule |
-| Signature element documented | Blueprint completeness check |
-| `mapa-encantamento.md` exists with all 5 parts | `gate-blueprint.sh` |
+The previous single-phase approach had all 5 recent sites converging to:
+- Lenis + motion/react + GSAP (5/5)
+- fixed + backdrop-blur navbar (5/5)
+- split hero layout (4/5)
+- serif display + sans body typography (4/5)
 
-## Exit Criteria
+The split forces the Technical Translator to:
+- Use Verbalized Sampling on navbar, hero, stack (generate 5 alternatives with probabilities, pick lowest)
+- Write at least 3 "Instead of X, I'm doing Y because Z" statements
+- Justify any repetition with client-specific reasoning
 
-- [ ] Reference sites STUDIED (navigated, not just read)
-- [ ] `mapa-encantamento.md` saved with Part A (emotional) + Part B (technical blueprint) + Part C (animation budget) + Part D (design system) + Part E (signature element)
-- [ ] Blueprint has LAYOUT + ANIMATION for each section
-- [ ] Chosen fonts do NOT repeat from last 3 sites
-- [ ] Color tokens have semantic names (not generic)
-- [ ] Aesthetic direction chosen and committed
-- [ ] `gate-blueprint.sh` passes with exit code 0
+## Fallback (emergency only)
+
+If for some reason the orchestrator cannot launch two separate agents, this skill falls back to the old behavior. But this is a degraded mode and should be treated as a bug.
+
+```bash
+echo "WARNING: Phase 3 invoked directly. This is deprecated. Use 3a + 3b."
+echo "Running legacy single-phase behavior..."
+# Legacy behavior: invoke 3a and 3b inline (not context-isolated)
+```
+
+Phase 3a: see `.claude/skills/site-phase-3a/SKILL.md`
+Phase 3b: see `.claude/skills/site-phase-3b/SKILL.md`

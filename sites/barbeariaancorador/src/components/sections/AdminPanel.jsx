@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { saveContent } from '../../data/content'
 
 function Field({ label, value, onChange, multiline = false }) {
@@ -92,6 +92,10 @@ export default function AdminPanel({ content: initial }) {
   const [saving, setSaving] = useState(false)
   const [saved, setSaved] = useState(false)
   const [error, setError] = useState(false)
+
+  useEffect(() => {
+    setData(JSON.parse(JSON.stringify(initial)))
+  }, [initial])
 
   const set = (path, value) => {
     const next = JSON.parse(JSON.stringify(data))

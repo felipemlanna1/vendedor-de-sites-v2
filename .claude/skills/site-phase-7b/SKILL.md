@@ -102,6 +102,59 @@ Score from fullpage-desktop.png using rubric.
 
 Score from fullpage-mobile.png using rubric. SEPARATE evaluation from desktop.
 
+## Step 6.5 — Comparative Framework (MANDATORY before verdicts)
+
+**Why this step exists:** Without a comparison framework, "Looks like $50K site?" defaults to YES. You need external reference points to honestly evaluate distinctiveness.
+
+### 6.5a — Load the 5 most recent sites' screenshots
+
+```bash
+RECENT_SITES=$(ls -td sites/*/screenshots/fullpage-desktop.png 2>/dev/null | grep -v "$LEAD_ID" | head -5)
+for f in $RECENT_SITES; do echo "Read: $f"; done
+```
+
+Read each screenshot. Compare structurally against the current site.
+
+### 6.5b — Fill the Comparison Table (MANDATORY in visual-analysis.md)
+
+For each of the 3 most recent other sites, score similarity 0-10 where 0 = completely different and 10 = identical structure:
+
+```markdown
+## Comparative Framework
+
+### Comparison A — [site name]
+- Hero similarity: X/10 — [what specifically is similar or different]
+- Navbar similarity: X/10
+- Section order similarity: X/10
+- Color palette similarity: X/10
+- Typography pairing similarity: X/10
+- Animation character similarity: X/10
+- "Could be confused with" overall: X/10
+
+### Comparison B — [site name]
+[same structure]
+
+### Comparison C — [site name]
+[same structure]
+
+### Overall Assessment
+- **Most dangerous overlap:** [which site + which dimension]
+- **Distinguishing features:** List 3 concrete things that make the current site impossible to confuse with any of the 3 comparisons
+  1. [Concrete thing #1]
+  2. [Concrete thing #2]
+  3. [Concrete thing #3]
+```
+
+### 6.5c — Verdict gate (applies before Step 9 verdicts)
+
+You may ONLY answer SIM/YES to the 3 verdicts in Step 9 if:
+
+1. ALL 3 "could be confused with" overall scores are <= 5
+2. At least 3 distinguishing features are concrete (not abstract words like "refined", "elegant", "premium")
+3. You can describe the site in 10 concrete words that would NOT describe any of the 3 comparison sites
+
+If any of these conditions fail, the verdicts MUST be NO and you write a Loopback Diagnosis with specific divergence instructions.
+
 ## Step 7 — Blueprint adherence check
 
 For EACH section in the blueprint, verify:
@@ -193,8 +246,14 @@ Write `sites/$LEAD_ID/visual-analysis.md` with the full analysis AND a Loopback 
 ## Exit Gate
 
 ```bash
+# 1. Visual analysis completeness
 .claude/scripts/gate-quality-loop.sh $LEAD_ID --post
+
+# 2. Comparative framework + memorability
+.claude/scripts/gate-memorability.sh $LEAD_ID
 ```
+
+Both gates must pass. If either fails, return to the corresponding step and fix.
 
 ## Constraints
 

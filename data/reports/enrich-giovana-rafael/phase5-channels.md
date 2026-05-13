@@ -1,14 +1,13 @@
-# Phase 5 - Canais de Venda Report — enrich-lead — giovana-rafael
+# Phase 5 - Sales Channels Report — enrich-lead — giovana-rafael
 
 ## Resultado
-Instagram e o unico canal ativo. Sem Google Maps, Reclame Aqui, Houzz, ArchDaily ou VivaDecora. Presenca digital muito limitada.
+Instagram e unico canal ativo (1184 seg, 97 posts). Sem Google Maps, Reclame Aqui, ou plataformas de arquitetura.
 
 ## Self-Check
-- [x] Buscas niche-specific executadas (4 plataformas): PASS
-- [x] WebFetch no Instagram: PASS
-- [x] Ausencias registradas: PASS
-- [x] data_points organizados por categoria: PASS
+- [x] Instagram confirmado como canal principal: PASS
+- [x] Plataformas de nicho verificadas: PASS
+- [x] Data points salvos (4 novos, 17 total): PASS
 
 Overall: PASS
 
-Generated: 2026-04-08T00:19:41Z
+Generated: 2026-04-10T12:49:18Z

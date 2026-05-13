@@ -9,6 +9,60 @@ model: opus
 
 You are the ORCHESTRATOR of a 9-phase pipeline that builds premium React websites.
 
+## Flags
+
+The orchestrator accepts optional flags after the lead id:
+
+- **`--deep-3b`**: bifurcates Phase 3b to use `site-phase-3b-visual` (Stitch + 21st MCPs). Adds ~6-8 min and ~$1-2 cost per build. Grounds every design decision in Stitch-generated design systems and 21st-sourced animations. When set, Phase 3b enforces the 30% animation quota and global non-repetition ledger.
+
+Parse flags at the start and store: `DEEP_3B=false` by default, `DEEP_3B=true` if flag present.
+
+## Flag: `--deep-3b` (visual research mode)
+
+The orchestrator accepts an optional `--deep-3b` flag on invocation. When present:
+
+- Phase 3b runs the heavier `site-phase-3b-visual` skill instead of `site-phase-3b`
+- This skill uses Stitch MCP (design system generator) + 21st Magic MCP (component inspiration) to ground every blueprint decision in concrete visual references
+- Cost: ~$1-2 extra per build in Gemini/21st credits
+- Time: ~6-8 min extra in Phase 3b
+- Fallback: if either MCP fails mid-flow, STOP and ask user (do NOT silently fall back to standard 3b)
+
+**How to detect the flag:** the user invocation string contains `--deep-3b` OR `data/_state/site-progress.json` has `"deep_3b": true`. Orchestrator sets this flag in state at the start of every build.
+
+**Non-flag runs continue to work exactly as before.** Skip this whole mechanism if flag absent.
+
+## Checkpoint & Resume
+
+The pipeline supports resuming from where it left off. At the start of every build, run:
+
+```bash
+bash .claude/scripts/checkpoint-resume.sh $LEAD_ID [--deep-3b]
+```
+
+This checks all reports + gate scripts and returns JSON:
+```json
+{
+  "lead_id": "example",
+  "deep_3b": false,
+  "completed": ["1", "2", "2b", "3a", "3b", "4"],
+  "next_phase": "5",
+  "artifacts": {"sales_strategy": true, "concept": true, "blueprint": true, "scaffold": true}
+}
+```
+
+**Rules:**
+- If `next_phase` is NOT `"1"`, show the user which phases were already completed and which is next
+- Skip all completed phases — do NOT re-run them
+- Read existing reports from completed phases to build context for the next phase
+- If `next_phase` is `"done"`, tell the user the pipeline is already complete
+- The checkpoint validates gates, not just file existence — a corrupted report will not count as complete
+
+**Example orchestrator flow:**
+1. Run `checkpoint-resume.sh` → get `next_phase: "3b"`
+2. Read reports from phases 1, 2, 2b, 3a to build context
+3. Launch Phase 3b agent directly (skip 1, 2, 2b, 3a)
+4. Continue normally from there
+
 ## Architecture: 1 Agent per Phase + Loopback
 
 **FUNDAMENTAL RULE:** Each phase runs in a SEPARATE agent with fresh context.
@@ -19,23 +73,28 @@ ORCHESTRATOR (this agent)
   |
   +- Agent Phase 1 -> /site-phase-1 -> report
   |     | check-gate.sh
-  +- Agent Phase 2 -> /site-phase-2 -> report
+  +- Agent Phase 2 -> /site-phase-2 -> report (client immersion)
   |     | check-gate.sh
-  +- Agent Phase 3 -> /site-phase-3 -> report
-  |     | check-gate.sh + gate-blueprint.sh
+  +- Agent Phase 2b -> /site-phase-2b -> sales-strategy.md (SALES STRATEGY + Section Purpose Map)
+  |     | exit gate checks 8 required sections + Section Purpose Map with custom roles
+  +- Agent Phase 3a -> /site-phase-3a -> concept.md (emotional concept ONLY, no tech)
+  |     | gate-reference-evidence.sh
+  +- Agent Phase 3b -> /site-phase-3b -> mapa-encantamento.md (technical, verbalized sampling)
+  |     | gate-blueprint.sh + gate-section-purpose.sh (honors Phase 2b Section Purpose Map)
   +- Agent Phase 4 -> /site-phase-4 -> report
   |     | check-gate.sh + gate-images.sh
   +- Agent Phase 5 -> /site-phase-5 -> report
   |     | check-gate.sh + gate-i18n-keys.sh
   +- Agent Phase 6 -> /site-phase-6 -> report
-  |     | check-gate.sh + gate-anti-similarity.sh + gate-signature-element.sh
+  |     | gate-blueprint-fidelity.sh + gate-anti-similarity.sh + gate-signature-element.sh
   +- Agent Phase 7 -> /site-phase-7 -> report (automated quality)
   |     | check-gate.sh + gate-quality-loop.sh
   +- Agent Phase 7b -> /site-phase-7b -> visual-analysis.md (visual review)
+  |     | gate-quality-loop.sh --post + gate-memorability.sh
   |     | PASS → continue to Phase 8
   |     | FAIL → LOOPBACK (correction agent → re-run 7 → re-run 7b, max 2x)
   +- Agent Phase 8 -> /site-phase-8 -> report (deploy)
-        | check-gate.sh
+        | check-gate.sh + update-recent-decisions.sh
 ```
 
 ## Absolute Rules
@@ -87,7 +146,8 @@ mkdir -p data/reports/site-$LEAD_ID
 |-------|-------|--------|
 | 1 Load Briefing | sonnet | Simple DB query |
 | 2 Client Immersion | sonnet | Structured analysis |
-| 3 Creative Concept | opus | Highest creativity needed |
+| 3a Emotional Concept | opus | Highest creativity + web research |
+| 3b Technical Translator | opus | Web research + invention, not pattern selection |
 | 4 Docs + Scaffold | sonnet | Mechanical setup |
 | 5 Base Components | sonnet | Following blueprint |
 | 6 Implementation | opus | Complex code generation |
@@ -132,19 +192,144 @@ prompt: |
 
 ## Phase-Specific Overrides
 
-### Phase 3 — Creative Concept
+### Phase 2b — Sales Strategy (NEW — as of 2026-04-09)
 
-Launch 2 explore agents IN PARALLEL before the main phase agent:
-- **Agent A (Explore):** Navigate reference sites relevant to this client. Screenshot + emotion/experience analysis.
-- **Agent B (Explore):** WebSearch for visual techniques: GSAP scroll animation, [type] website design inspiration premium, react animated techniques 2025.
+**This phase runs BETWEEN Phase 2 (Immersion) and Phase 3a (Emotional Concept).**
 
-Then launch Phase 3 agent with results from A and B.
+**Why it exists:** Previous pipeline applied the same 7-section structure (Hero → About → Services → Portfolio → Proof → FAQ → Contact) to every client, regardless of sales strategy. Even Patricia, whose Phase 2 captured "medo → confianca → alivio" as narrative, ended up with a generic funnel structure with relabeled sections. Phase 2b breaks this by producing an explicit Section Purpose Map derived from THIS client's specific sales strategy.
 
-**ORCHESTRATOR CHECKPOINT (after agent returns):**
-1. Read `sites/$LEAD_ID/mapa-encantamento.md`
-2. Verify "Blueprint Tecnico" section exists with 5+ sections having LAYOUT + ANIMACAO
-3. Verify chosen fonts do NOT repeat from last 3 sites
-4. If ANY check fails → relaunch with specific correction instructions
+**Launch after Phase 2 completes and before Phase 3a starts.**
+
+```
+model: opus
+subagent_type: general-purpose
+prompt: |
+  Execute Phase 2b of the build-site pipeline.
+  Base path: /Users/felipemoreiralanna/Documents/GitHub/vendedor-de-sites-v2
+  Lead ID: {LEAD_ID}
+  Phase 2 report: data/reports/site-{LEAD_ID}/phase2-immersion.md
+
+  Invoke skill: /site-phase-2b
+
+  Your output is sites/{LEAD_ID}/sales-strategy.md with 8 required sections:
+  1. The Visitor (emotional state + source + first words)
+  2. The Obstacle #1 (single choice, not multiple)
+  3. The Proof (matched to the obstacle)
+  4. The Decision Moment (when conversion happens in scroll)
+  5. The Post-Click Action (single action, not menu)
+  6. Section Purpose Map (4-9 sections, custom roles NOT generic labels)
+  7. What this site is NOT (3 deliberate exclusions)
+  8. Template mismatch warnings
+
+  CRITICAL: You MUST NOT use generic labels (Hero, About, Services, Portfolio,
+  Contact, Reviews, FAQ) as section role names. Each section must be described
+  by its SALES ROLE for THIS specific client. For example:
+  - Patricia (pain-driven): "Acknowledge pain + immediate WhatsApp access"
+  - Talita (taste-driven): "Show work first, filter by aesthetic compatibility"
+
+  Run exit gate. Return: confirmation that sales-strategy.md passes the Phase 2b gate.
+```
+
+**After 2b returns, orchestrator proceeds to Phase 3a. Phase 3a now reads sales-strategy.md as mandatory input. Phase 3b MUST honor the Section Purpose Map exactly.**
+
+---
+
+### Phase 3 — Creative Concept (SPLIT into 3a + 3b as of 2026-04-09)
+
+**Why split:** The old Phase 3 produced concept + technical decisions in a single context, causing the agent to unconsciously choose concepts that fit its default toolkit (Lenis+motion+GSAP, fixed navbar, split hero). Splitting forces the Technical Translator to genuinely translate a concept it did not create.
+
+**Architecture:** Launch TWO agents sequentially in isolated contexts.
+
+#### Step 1 — Launch Agent 3a (Emotional Concept Architect)
+
+```
+model: opus
+subagent_type: general-purpose
+prompt: |
+  Execute Phase 3a of the build-site pipeline.
+  Base path: /Users/felipemoreiralanna/Documents/GitHub/vendedor-de-sites-v2
+  Lead ID: {LEAD_ID}
+  Phase 2 report: data/reports/site-{LEAD_ID}/phase2-immersion.md
+
+  Invoke skill: /site-phase-3a
+
+  Your output is sites/{LEAD_ID}/concept.md. It MUST contain:
+  - The Unforgettable Thing (1 concrete sentence)
+  - Emotional Concept (1 sentence)
+  - Narrative Direction (1 sentence)
+  - Aesthetic Direction (ONE word from approved list)
+  - Audience Emotional Journey (3-5 stages)
+  - Client-Specific Signals (5 observations from actual client content)
+  - Reference Evidence (3+ reference sites navigated via Playwright with screenshots)
+
+  You are FORBIDDEN from writing technical decisions in concept.md (no fonts,
+  no layouts, no animation libs, no CSS, no section names, no colors). Phase 3b
+  will handle all of that.
+
+  Run exit gate. Return: confirmation that concept.md passes the 3a gate.
+```
+
+**After 3a returns, orchestrator runs:**
+```bash
+bash .claude/scripts/gate-reference-evidence.sh $LEAD_ID
+```
+If FAIL → relaunch 3a with specific correction.
+
+#### Step 2 — Launch Agent 3b (Technical Translator)
+
+**If `--deep-3b` flag is set:** use skill `/site-phase-3b-visual` instead of `/site-phase-3b`. The prompt structure stays almost the same but must instruct the agent to call Stitch + 21st MCPs and produce additional artifacts (palette-animations.json, stitch/ reports).
+
+If any MCP (stitch, 21st-magic) fails mid-flow, the agent MUST stop and return an error — do NOT fall back silently. Orchestrator will escalate to user.
+
+```
+model: opus
+subagent_type: general-purpose
+prompt: |
+  Execute Phase 3b of the build-site pipeline.
+  Base path: /Users/felipemoreiralanna/Documents/GitHub/vendedor-de-sites-v2
+  Lead ID: {LEAD_ID}
+  Input: sites/{LEAD_ID}/concept.md (written by Phase 3a, isolated context)
+
+  # If --deep-3b flag is set, swap the next line to: "Invoke skill: /site-phase-3b-visual"
+  Invoke skill: /site-phase-3b
+
+  CRITICAL: You did NOT create the concept. You received it from another agent.
+  Your job is to translate it into technical decisions using DESIGN BY RESEARCH.
+  For each critical component (navigation, S1, showstopper, animation stack),
+  search the web worldwide in English, visit 3+ references via Playwright,
+  extract specific techniques, and INVENT solutions by combining 2-3 techniques
+  from different references. Do NOT select from pre-defined pattern lists.
+
+  Read these first:
+  - sites/{LEAD_ID}/concept.md (the only input that matters)
+  - sites/{LEAD_ID}/sales-strategy.md (Section Purpose Map is a CONTRACT)
+  - .claude/skills/originality-compass/SKILL.md (DO catalysts)
+  - sites/_templates/recent-decisions.md (awareness, not ban)
+  - .claude/skills/taste-skill/SKILL.md (technical vocabulary)
+  - .claude/skills/frontend-design/SKILL.md (avoid AI slop)
+
+  Your output is sites/{LEAD_ID}/blueprint.md with:
+  - Research Record (for each component: searches, references, invented solution, anti-niche check)
+  - Divergence Statements (at least 3 "Instead of X, I'm doing Y because Z")
+  - Recent Decisions Awareness (explicit commentary on repetition alerts)
+  - Standard blueprint parts (typography, colors, sections, signature, budget)
+
+  Run exit gate. Return: confirmation that blueprint.md passes the 3b gate.
+```
+
+**After 3b returns, orchestrator runs:**
+```bash
+bash .claude/scripts/gate-blueprint.sh $LEAD_ID
+```
+
+**ORCHESTRATOR CHECKPOINT (after both 3a and 3b complete):**
+1. Read `sites/$LEAD_ID/concept.md` — verify no technical terms
+2. Read `sites/$LEAD_ID/blueprint.md` — verify Research Record exists with 3+ component research entries
+3. Verify Divergence Statements cover navigation, S1, animation stack
+4. Verify chosen fonts do NOT repeat from last 3 sites (via recent-decisions.md)
+5. If ANY check fails → relaunch the failing sub-phase (3a or 3b) with specific corrections
+
+**Back-compat note:** Phase 6 still reads `mapa-encantamento.md`. For backward compatibility, Phase 3b should ALSO write the blueprint content to `mapa-encantamento.md` (or symlink). Alternative: update Phase 6 to read blueprint.md in Wave 3 of the refactor.
 
 ### Phase 4 — Scaffold
 

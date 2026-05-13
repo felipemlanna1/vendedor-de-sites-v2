@@ -10,10 +10,20 @@ user-invocable: false
 
 # Phase 6 — Implement the Blueprint
 
-## Auto-loaded Context
+## Required Reading (in this exact order, before doing anything)
 
 ```
-!cat sites/$LEAD_ID/mapa-encantamento.md
+Read: sites/$LEAD_ID/mapa-encantamento.md
+Read: sites/$LEAD_ID/concept.md
+Read: sites/$LEAD_ID/sales-strategy.md
+Read: sites/$LEAD_ID/public/images/MANIFEST.json
+```
+
+The MANIFEST.json is the SEMANTIC contract for image-to-section assignment. It contains, for each image and video, what the asset actually shows (per Claude's vision analysis in Phase 4) and which sections it is recommended for. **You MUST use this manifest to choose images for sections — never assign by filename heuristic.**
+
+If `sites/$LEAD_ID/palette-animations.json` exists (deep-3b builds), also:
+```
+Read: sites/$LEAD_ID/palette-animations.json
 ```
 
 ## Objective
@@ -43,13 +53,46 @@ If the blueprint says "bento grid 2fr 1fr 1fr" the code MUST have `grid-template
 If the blueprint says "clip-path reveal circular" the code MUST have a `clip-path` animation.
 Do NOT substitute with "easier" alternatives.
 
-## Step 2 — Real Images Rule
+## Step 2 — Real Images Rule + MANIFEST.json semantic mapping
 
 If the briefing has images, the site MUST use them:
 - Hero or About MUST feature the client's professional photo
 - `<img>` with `src="/images/name.jpg"`, descriptive `alt`, `loading="lazy"` (hero: `fetchpriority="high"`)
 - FORBIDDEN to replace real photos with giant letters, empty gradients, or generic icons
 - Stock images ONLY for: textures, patterns, abstract backgrounds. NEVER for people/facades/products.
+
+### Step 2.5 — MANIFEST-driven image selection (MANDATORY, blocking)
+
+Read `sites/$LEAD_ID/public/images/MANIFEST.json`. For each section in the Section Purpose Map:
+
+1. **Filter manifest entries** where `recommended_sections` includes the current section slug (`s1`, `s2`, `s3`, `s4`, `s5`)
+2. **Among matches, pick by quality**: prefer entries with the highest `quality_assessment` and the most relevant `subjects[]`
+3. **Reject mismatches**: if a candidate entry has `do_not_use_for` containing this section's role, skip it
+4. **Use the `fingerprint_summary`** to write the section's `<img alt="...">` text — alt must describe what the image actually shows, derived from the manifest's vision analysis (NOT from the section's title)
+5. **Track assignments**: every image used in JSX must come from MANIFEST.json. Every entry in MANIFEST.json marked `recommended_sections: [...]` must be referenced in JSX (no orphans)
+
+### Video usage
+
+For manifest entries with `kind: "video"`:
+- If `is_safe_for_autoplay_loop: true` and `recommended_sections` includes a section slug ending in `_background` (e.g., `s1_background`, `s3_demo`), use the MP4 as `<video autoplay muted loop playsinline src="/videos/{file}">`
+- Otherwise, use the `poster_file` as a static image only
+- Caption excerpt from the manifest can be used as adjacent supporting text — verify it's not duplicating content already in the section copy
+
+### Logo usage
+
+Look for the entry where `is_logo_or_brand_mark: true` OR `content_type: "logo"`. If present, use the actual file in:
+- The Guild Seal / signature element (replace any hand-coded SVG fallback)
+- The footer brand mark
+- The favicon (covered in Phase 4)
+
+If MANIFEST.json declares `logo_real_present: false`, fall back to a hand-coded SVG signature element — but FIRST verify there really is no logo in the manifest. Most clients have one and it gets missed because of filename guessing.
+
+### Forbidden patterns
+
+- ❌ Assigning an image to a section without consulting MANIFEST.json
+- ❌ Picking an image because the filename "looks right" (e.g., `portrait-bruno.jpg` could actually show the shop interior)
+- ❌ Leaving images orphaned in `public/images/` that have a `recommended_sections` entry — every recommended image must be used somewhere
+- ❌ Ignoring videos when `is_safe_for_autoplay_loop: true` and the blueprint allows motion in that section
 
 ## Step 3 — Code Principles
 
@@ -134,6 +177,20 @@ cd /Users/felipemoreiralanna/Documents/GitHub/vendedor-de-sites-v2/sites/$LEAD_I
 
 If ANY error, fix until build passes.
 
+## Exit Gate — Blueprint Fidelity (blocking)
+
+**NEW:** The blueprint is a CONTRACT. This gate validates that the code actually implements what the blueprint specified — not a close-enough version.
+
+```bash
+.claude/scripts/gate-blueprint-fidelity.sh $LEAD_ID
+```
+
+If FAIL: the gate reports exactly which blueprint claims the code does not honor. Either:
+- Fix the code to match the blueprint (preferred — the blueprint was the agreement)
+- OR update the blueprint to reflect what was actually built (requires returning to Phase 3b)
+
+Do NOT just delete the blueprint claim to pass the gate. That defeats the purpose.
+
 ## Exit Gate — Signature Element (blocking)
 
 ```bash
@@ -146,11 +203,23 @@ If ANY error, fix until build passes.
 .claude/scripts/gate-anti-similarity.sh $LEAD_ID
 ```
 
+## Exit Gate — Image Coherence (blocking)
+
+```bash
+.claude/scripts/gate-image-coherence.sh $LEAD_ID
+```
+
+This gate validates that:
+- Every image used in a section JSX file has a matching entry in MANIFEST.json with `recommended_sections` including that section
+- No image in MANIFEST.json with `recommended_sections` is left orphaned (unused)
+- No image is used in a section listed under its `do_not_use_for` field
+- Logo (if present in manifest with `is_logo_or_brand_mark: true`) is referenced in the signature component or footer
+
 ## Constraints
 
 | Constraint | Enforced by |
 |---|---|
-| Blueprint implemented exactly as written | Manual review + anti-similarity gate |
+| Blueprint implemented EXACTLY as written (section count, animation techniques, signature element) | `gate-blueprint-fidelity.sh` |
 | Real images used (no stock for people/products) | `gate-images.sh` |
 | Signature element exists and is non-trivial | `gate-signature-element.sh` |
 | 3+ layout types across sections | `gate-anti-similarity.sh` |

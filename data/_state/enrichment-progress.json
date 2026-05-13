@@ -1,290 +1,247 @@
 {
   "current_phase": 7,
-  "lead_id": "talitasoaresarq",
-  "nome": "Talita Soares",
-  "cidade": "Contagem, MG",
-  "nicho": "arquiteta",
+  "lead_id": "diagonal-uniformes-bh",
+  "nome": "Diagonal Uniformes",
+  "cidade": "Belo Horizonte/MG",
+  "nicho": "confeccao_uniformes",
   "strategy": "generic",
-  "source": "instagram",
+  "source": "manual",
   "discovered_urls": {
-    "site_url": "",
-    "instagram_username": "talitasoaresarq",
-    "facebook_url": "https://www.facebook.com/talitasoaresarq/",
+    "site_url": "http://diagonaluniformes.com.br/",
+    "instagram_username": "diagonaluniformesjalecos",
+    "facebook_url": "https://www.facebook.com/diagonaluniformes/",
     "google_maps_url": "",
     "platform_urls": {}
   },
   "data_points": [
     {
       "category": "presence",
-      "label": "Instagram Business Profile",
-      "value": "@talitasoaresarq",
+      "label": "Site oficial",
+      "value": "http://diagonaluniformes.com.br/",
       "detail": {
-        "followers": 4131,
-        "following": 544,
-        "posts": 292,
-        "bio": "Talita Soares | Arquitetura de interiores",
-        "url": "https://www.instagram.com/talitasoaresarq/"
+        "tagline": "Uniformes & Jalecos",
+        "status": "HTTP 500 em fetch — re-tentar Fase 4"
       },
       "source_type": "briefing",
-      "source_name": "WebSearch (DuckDuckGo)",
-      "fetched_at": "2026-04-08T23:15:18.710634"
-    },
-    {
-      "category": "social",
-      "label": "Instagram Pessoal",
-      "value": "@talitaar",
-      "detail": {
-        "followers": 1952,
-        "following": 982,
-        "posts": 1032,
-        "bio": "Talita R. Soares - arquiteta @talitasoaresarq",
-        "url": "https://www.instagram.com/talitaar/",
-        "note": "Conta pessoal que referencia a conta profissional"
-      },
-      "source_type": "briefing",
-      "source_name": "WebSearch (DuckDuckGo)",
-      "fetched_at": "2026-04-08T23:15:18.710634"
+      "source_name": "WebSearch",
+      "fetched_at": "2026-04-12T16:42:55.568111"
     },
     {
       "category": "presence",
-      "label": "Conteudo Instagram - Post viral",
-      "value": "Serie: coisas obvias pra mim sendo arquiteta",
+      "label": "Facebook oficial",
+      "value": "https://www.facebook.com/diagonaluniformes/",
       "detail": {
-        "post_url": "https://www.instagram.com/p/DQpwvTLDSEG/",
-        "likes": 3855,
-        "comments": 23,
-        "date": "2025-11-04",
-        "content_type": "educational"
+        "likes": 323,
+        "nome_pagina": "Diagonal Uniformes & Jalecos"
       },
       "source_type": "briefing",
-      "source_name": "WebSearch (DuckDuckGo)",
-      "fetched_at": "2026-04-08T23:15:18.710634"
+      "source_name": "WebSearch",
+      "fetched_at": "2026-04-12T16:42:55.568111"
     },
     {
       "category": "presence",
-      "label": "Conteudo Instagram - Reel ferias",
-      "value": "Tour de ferias",
+      "label": "Instagram",
+      "value": "NAO ENCONTRADO",
       "detail": {
-        "post_url": "https://www.instagram.com/talitasoaresarq/reel/DTOUYctgc_N/",
-        "likes": 89,
-        "comments": 11,
-        "date": "2026-01-07",
-        "content_type": "lifestyle"
+        "observacao": "Sem perfil @diagonaluniformes — gap digital"
       },
       "source_type": "briefing",
-      "source_name": "WebSearch (DuckDuckGo)",
-      "fetched_at": "2026-04-08T23:15:18.710634"
+      "source_name": "WebSearch",
+      "fetched_at": "2026-04-12T16:42:55.568111"
     },
     {
-      "category": "presence",
-      "label": "Conteudo Instagram - Dicas arquitetura",
-      "value": "Serie educacional sobre arquitetura",
-      "detail": {
-        "post_urls": [
-          "https://www.instagram.com/reel/DQVBlmWASyg/",
-          "https://www.instagram.com/reel/DQaSCgsDdPc/"
-        ],
-        "content_type": "educational",
-        "note": "Conteudo focado em dicas e educacao sobre arquitetura. Mensagem: CONTRATE UM ARQUITETO"
-      },
+      "category": "contact",
+      "label": "Telefone fixo",
+      "value": "(31) 3564-6716",
+      "detail": {},
       "source_type": "briefing",
-      "source_name": "WebSearch (DuckDuckGo)",
-      "fetched_at": "2026-04-08T23:15:18.710634"
+      "source_name": "WebSearch (snippet diagonaluniformes.com.br)",
+      "fetched_at": "2026-04-12T16:42:55.568111"
     },
     {
-      "category": "website",
-      "label": "Website",
-      "value": "Nao possui site",
+      "category": "contact",
+      "label": "Celular/WhatsApp",
+      "value": "(31) 99129-2552",
+      "detail": {},
+      "source_type": "briefing",
+      "source_name": "WebSearch (snippet diagonaluniformes.com.br)",
+      "fetched_at": "2026-04-12T16:42:55.568111"
+    },
+    {
+      "category": "contact",
+      "label": "Email",
+      "value": "contato@diagonaluniformes.com.br",
+      "detail": {},
+      "source_type": "briefing",
+      "source_name": "WebSearch",
+      "fetched_at": "2026-04-12T16:42:55.568111"
+    },
+    {
+      "category": "contact",
+      "label": "Endereco",
+      "value": "Rua Sacadura Cabral, 65 — Vila Oeste — Belo Horizonte/MG",
       "detail": {
-        "status": "sem_site",
-        "note": "Nenhum site encontrado nas pesquisas"
+        "cep": "30532-060",
+        "bairro": "Vila Oeste"
       },
       "source_type": "briefing",
-      "source_name": "WebSearch (DuckDuckGo)",
-      "fetched_at": "2026-04-08T23:15:18.710634"
+      "source_name": "WebSearch",
+      "fetched_at": "2026-04-12T16:42:55.568111"
+    },
+    {
+      "category": "identity",
+      "label": "Descricao",
+      "value": "Empresa especializada na confeccao de uniformes profissionais para os mais diversos ramos de atividade",
+      "detail": {
+        "diferencial_alegado": "melhor qualidade pelo menor preco",
+        "linha_produtos": "uniformes profissionais + jalecos"
+      },
+      "source_type": "briefing",
+      "source_name": "WebSearch",
+      "fetched_at": "2026-04-12T16:42:55.568111"
+    },
+    {
+      "category": "history",
+      "label": "Historia",
+      "value": "NAO ENCONTRADO",
+      "detail": {
+        "observacao": "Sem dados publicos de fundacao, ano, fundadores"
+      },
+      "source_type": "briefing",
+      "source_name": "WebSearch",
+      "fetched_at": "2026-04-12T16:42:55.568111"
+    },
+    {
+      "category": "reviews",
+      "label": "Reviews/avaliacoes",
+      "value": "NAO ENCONTRADO",
+      "detail": {
+        "observacao": "Sem Google Reviews indexadas, sem ranking em ohub/infoisinfo, sem Reclame Aqui"
+      },
+      "source_type": "briefing",
+      "source_name": "WebSearch",
+      "fetched_at": "2026-04-12T16:42:55.568111"
     },
     {
       "category": "identity",
       "label": "CNPJ",
       "value": "Nao encontrado",
       "detail": {
-        "note": "Busca via DuckDuckGo, Bing e APIs publicas nao retornou CNPJ. DDG rate limited durante pesquisa.",
-        "searches_performed": [
-          "talita soares arquitetura cnpj contagem",
-          "talita soares arquitetura CNPJ MG",
-          "CNPJ talita soares arquitetura"
-        ]
-      },
-      "source_type": "briefing",
-      "source_name": "WebSearch (DuckDuckGo + Bing)",
-      "fetched_at": "2026-04-08T23:17:42.542991"
-    },
-    {
-      "category": "professional_registry",
-      "label": "CAU (Conselho de Arquitetura e Urbanismo)",
-      "value": "Nao encontrado online",
-      "detail": {
-        "note": "Registro CAU e obrigatorio para arquitetos. Nao foi possivel localizar o numero via busca web. Pode ser confirmado diretamente com a profissional.",
-        "required": true
-      },
-      "source_type": "briefing",
-      "source_name": "WebSearch (Bing)",
-      "fetched_at": "2026-04-08T23:17:42.542991"
-    },
-    {
-      "category": "website",
-      "label": "Website Analysis",
-      "value": "Nao possui site",
-      "detail": {
-        "status": "sem_site",
-        "note": "Nenhum site profissional encontrado. Presenca online limitada ao Instagram (@talitasoaresarq).",
-        "tech_stack": "N/A",
-        "ssl": "N/A"
-      },
-      "source_type": "briefing",
-      "source_name": "analise",
-      "fetched_at": "2026-04-08T23:17:57.311042"
-    },
-    {
-      "category": "sales_channels",
-      "label": "Plataformas de arquitetura",
-      "value": "Nenhum perfil encontrado",
-      "detail": {
-        "platforms_checked": [
-          "Houzz",
-          "Viva Decora",
-          "Habitissimo",
-          "ArchDaily"
+        "observacao": "CNPJ nao localizado em fontes publicas (cnpj.biz, casadosdados, econodata, mapaempresas, WebSearch). Empresa 'Diagonal Tecidos LTDA' (00.061.837/0001-40) existe em BH mas em endereco e ramo diferentes — nao confirmada como mesma entidade.",
+        "fontes_consultadas": [
+          "WebSearch",
+          "cnpj.biz",
+          "casadosdados",
+          "econodata",
+          "mapaempresas"
         ],
-        "note": "Nenhuma presenca encontrada em plataformas de arquitetura/design. Presenca limitada ao Instagram.",
-        "main_channel": "Instagram (@talitasoaresarq)"
+        "registro_profissional": "Nao aplicavel (nicho confeccao_uniformes — strategy generic)"
       },
       "source_type": "briefing",
-      "source_name": "WebSearch + verificacao direta",
-      "fetched_at": "2026-04-08T23:19:13.131361"
-    },
-    {
-      "category": "sales_channels",
-      "label": "Canal principal de vendas",
-      "value": "Instagram",
-      "detail": {
-        "platform": "Instagram",
-        "username": "talitasoaresarq",
-        "followers": 4131,
-        "posts": 292,
-        "content_strategy": "Conteudo educacional sobre arquitetura (serie dicas), posts de projetos, lifestyle",
-        "engagement": "Post viral com 3855 likes e 23 comentarios"
-      },
-      "source_type": "briefing",
-      "source_name": "analise",
-      "fetched_at": "2026-04-08T23:19:13.131361"
+      "source_name": "WebSearch (multiplas fontes)",
+      "fetched_at": "2026-04-12T16:45:31.763474"
     },
     {
       "category": "images",
-      "label": "Facebook Photo",
-      "value": "https://scontent-poa1-1.xx.fbcdn.net/v/t39.30808-6/469891130_1116671023155617_5653945226432796135_n.jpg",
+      "label": "Logo oficial Diagonal Uniformes & Jalecos",
+      "value": "data/enrichment/diagonal-uniformes-bh/logo/logo-2.png",
       "detail": {
-        "urls": [
-          "https://scontent-poa1-1.xx.fbcdn.net/v/t39.30808-6/469891130_1116671023155617_5653945226432796135_n.jpg"
+        "variants": [
+          "logo/logo-2.png (escuro/colorido)",
+          "logo/logobranca.png (branco para fundo escuro)",
+          "logo/cropped-icone-180x180.png (favicon/avatar)"
         ],
-        "tipo": "post",
-        "fonte": "Facebook (og:image)",
-        "note": "Imagem extraida da pagina de fotos do Facebook"
+        "tipo": "logo",
+        "fonte": "Wayback Machine 2021-12-30",
+        "description": "Monograma TT com cabide acima + wordmark DIAGONAL em sans bold condensada navy + label UNIFORMES & JALECOS"
       },
       "source_type": "briefing",
-      "source_name": "WebFetch (Facebook)",
-      "fetched_at": "2026-04-08T23:24:08.256428"
+      "source_name": "Wayback Machine",
+      "fetched_at": "2026-04-12T17:03:22.828781+00:00"
     },
     {
       "category": "images",
-      "label": "Facebook Profile/Page Photo",
-      "value": "https://lookaside.fbsbx.com/lookaside/crawler/media/?media_id=100063456192991",
+      "label": "Foto de perfil Facebook (logo + collage profissionais)",
+      "value": "data/enrichment/diagonal-uniformes-bh/logo/facebook-profile-pic.jpg",
       "detail": {
-        "urls": [
-          "https://lookaside.fbsbx.com/lookaside/crawler/media/?media_id=100063456192991"
-        ],
         "tipo": "profile_pic",
-        "fonte": "Bing Images (Facebook lookaside)",
-        "note": "URL de referencia para foto do perfil/pagina Facebook. Requer browser para resolver."
+        "fonte": "Facebook Graph API (graph.facebook.com/diagonaluniformes/picture)",
+        "url_original": "https://scontent-poa1-1.xx.fbcdn.net/v/t39.30808-1/311330730_518570863609848_1540019418833681470_n.jpg",
+        "width": 200,
+        "height": 200,
+        "description": "Logo + collage de 6+ profissionais ilustrando as 6 verticais (medicos, executivos, operarios, garcons, mecanicos, escolares) + tagline 'VISTA SUA EMPRESA COMO ELA MERECE'. Cores reveladas: navy #1c2238, vermelho #d12a2a, verde #2ea44f, branco."
       },
       "source_type": "briefing",
-      "source_name": "Bing Images",
-      "fetched_at": "2026-04-08T23:24:08.256428"
+      "source_name": "Facebook Graph API",
+      "fetched_at": "2026-04-12T17:03:22.828781+00:00"
     },
     {
       "category": "images",
-      "label": "Instagram Posts (via Bing/lookaside)",
-      "value": "5 posts encontrados",
+      "label": "Imagens de produto / verticais (legado site, recuperadas do Wayback)",
+      "value": "12 imagens em data/enrichment/diagonal-uniformes-bh/images/",
       "detail": {
-        "urls": [
-          "https://lookaside.instagram.com/seo/google_widget/crawler/?media_id=3440231922193003534",
-          "https://lookaside.instagram.com/seo/google_widget/crawler/?media_id=3479675765652275531",
-          "https://lookaside.instagram.com/seo/google_widget/crawler/?media_id=3585999345296645077",
-          "https://lookaside.instagram.com/seo/google_widget/crawler/?media_id=3597469949238615943",
-          "https://lookaside.instagram.com/seo/google_widget/crawler/?media_id=3602088727561971089"
+        "tipo": "product_legacy",
+        "fonte": "Wayback Machine 2021-12-30",
+        "files": [
+          "produto-hospitalares.jpg (stock medico)",
+          "produto-administrativo.jpg (stock executiva)",
+          "produto-escolar.jpeg (stock escolar europeu)",
+          "produto-esportivos.jpg (mockup futebol)",
+          "produto-operacionais.jpg (stock industrial)",
+          "produto-silk.jpg (bordado Kappa + serigrafia stock)",
+          "produto-extra.jpg (closeup costureira stock)",
+          "bg-02.jpg (background dark costura)",
+          "fundo4.jpg (collage 12 profissionais — KEY hero candidato)",
+          "icon-01.png (icone atendimento)",
+          "icon-04.png (icone fabrica)"
         ],
-        "post_urls": [
-          "https://www.instagram.com/reel/C--KLTDRfQO",
-          "https://www.instagram.com/reel/DBKSqw5PUFL",
-          "https://www.instagram.com/reel/DHEB2e1MJvV",
-          "https://www.instagram.com/p/DHsx90ZApzL",
-          "https://www.instagram.com/p/DH9MJ8bR79q"
-        ],
-        "tipo": "post",
-        "fonte": "Bing Images + Instagram lookaside",
-        "note": "URLs de referencia para posts do Instagram. 3 sao Reels (video), 2 sao posts estáticos. Requerem Playwright MCP para extrair og:image em alta resolucao."
+        "alerta_qualidade": "11 das 12 imagens sao stock generico — nao representam acervo real do cliente. Site novo precisara de novas fotos ou stock curado superior."
       },
       "source_type": "briefing",
-      "source_name": "Bing Images",
-      "fetched_at": "2026-04-08T23:24:08.256428"
+      "source_name": "Wayback Machine",
+      "fetched_at": "2026-04-12T17:03:22.828781+00:00"
     },
     {
       "category": "images",
-      "label": "Facebook Page descoberta",
-      "value": "https://www.facebook.com/talitasoaresarq/",
+      "label": "Vision analysis manifest (per-image semantic tags)",
+      "value": "data/enrichment/diagonal-uniformes-bh/images-manifest.json",
       "detail": {
-        "urls": [
-          "https://www.facebook.com/talitasoaresarq/photos/a.123815529107843/374233857399341/"
-        ],
-        "tipo": "banner",
-        "fonte": "Bing Images",
-        "note": "Pagina Facebook com fotos disponivel. Nome: Talita Soares Arquitetura de Interiores"
+        "total_analyzed": 15,
+        "categories_distribution": {
+          "logo": 4,
+          "product_stock_photo": 5,
+          "product_mockup": 1,
+          "process_at_work_stock": 2,
+          "texture_background": 1,
+          "community_group_stock": 1,
+          "icon": 2
+        },
+        "real_brand_assets": 4,
+        "stock_or_legacy": 11
       },
       "source_type": "briefing",
-      "source_name": "Bing Images",
-      "fetched_at": "2026-04-08T23:24:08.256428"
+      "source_name": "Claude vision (Read tool)",
+      "fetched_at": "2026-04-12T17:03:22.828781+00:00"
     },
     {
-      "category": "brand",
-      "label": "Padroes da marca",
-      "value": "Arquitetura de interiores com posicionamento educacional no Instagram",
+      "category": "brand_voice",
+      "label": "Identidade visual (analise das fontes capturadas)",
+      "value": "navy + vermelho + verde, sans bold condensada, monograma TT",
       "detail": {
-        "cores": [
-          "nao determinado - requer analise visual do Instagram"
+        "color_palette": [
+          "#1c2238 navy primario",
+          "#d12a2a vermelho",
+          "#2ea44f verde",
+          "#ffffff"
         ],
-        "tom": "informal-educacional",
-        "publico_alvo": "Pessoas planejando reforma ou construcao em Contagem/BH/MG",
-        "estilo_visual": "Conteudo educacional (serie dicas de arquitetura), projetos de interiores",
-        "slogan": "Nao identificado",
-        "nome_marca": "Talita Soares | Arquitetura de interiores",
-        "conta_pessoal": "@talitaar (1952 seg, referencia @talitasoaresarq)",
-        "estrategia_conteudo": "Serie 'coisas que sao obvias pra mim sendo arquiteta' - post viral com 3855 likes"
+        "typography_style": "sans-serif bold condensada (wordmark DIAGONAL)",
+        "logo_signature": "monograma TT estilizado com cabide acima do T",
+        "brand_message": "VISTA SUA EMPRESA COMO ELA MERECE — proposta de valor focada em respeito profissional",
+        "visual_inventory_quality": "BAIXA — stock generico domina, sem fotografia propria de instalacoes/equipe/produtos reais"
       },
       "source_type": "briefing",
-      "source_name": "analise",
-      "fetched_at": "2026-04-08T23:25:31.636196"
-    },
-    {
-      "category": "competitors",
-      "label": "Concorrentes com site",
-      "value": "Busca limitada (search engines rate limited)",
-      "detail": {
-        "note": "DuckDuckGo e Bing rate limited durante pesquisa. Recomenda-se busca manual posterior.",
-        "competitors_found": []
-      },
-      "source_type": "briefing",
-      "source_name": "analise",
-      "fetched_at": "2026-04-08T23:25:31.636196"
+      "source_name": "vision_analysis",
+      "fetched_at": "2026-04-12T17:03:22.828781+00:00"
     }
   ],
   "phases": {
@@ -293,29 +250,25 @@
     },
     "phase_2": {
       "status": "complete",
-      "result": "1 URL descoberta (Instagram), 6 data_points. Sem site encontrado."
+      "result": "1 site oficial + 1 facebook + contato completo (tel/cel/email/endereco). 10 data_points. Instagram inexistente."
     },
     "phase_3": {
       "status": "complete",
-      "result": "CNPJ nao encontrado, CAU nao encontrado online"
+      "result": "CNPJ nao encontrado em fontes publicas. Registro profissional nao aplicavel (generic)."
     },
     "phase_4": {
       "status": "complete",
-      "result": "Sem site - fase concluida rapidamente"
-    },
-    "phase_5": {
-      "status": "complete",
-      "result": "Instagram como unico canal de vendas. Nenhuma plataforma de arquitetura encontrada."
+      "result": "Site oficial fora do ar (WP DB error 500). Conteudo recuperado via Wayback 2021-12-30. Identidade, historia (desde 2005), 6 verticais, contatos, tech stack (WP 5.5.7+Slider Revolution+Emphires), 17 imagens catalogadas, Instagram correto descoberto: diagonaluniformesjalecos."
     },
     "phase_6": {
       "status": "complete",
-      "result": "1 imagem Facebook (og:image), 5 refs Instagram posts, pagina Facebook descoberta. Playwright MCP nao disponivel para extrair og:image do Instagram."
+      "result": "15 imagens capturadas (12 Wayback + 1 Facebook profile pic + 3 logo variants). Logo OFICIAL recuperado (monograma TT + wordmark DIAGONAL navy). Profile pic Facebook revela paleta da marca (navy/vermelho/verde) e collage das 6 verticais. ALERTA: 11/15 imagens sao stock generico, nao acervo proprio. Instagram @diagonaluniformesjalecos JS-rendered (WebFetch falha) e Playwright indisponivel — perfil nao acessado. images-manifest.json gerado com tags semanticas via Read tool."
     },
     "phase_7": {
       "status": "complete",
-      "result": "Briefing salvo no vendedor.db"
+      "result": "Briefing id=43 salvo em vendedor.db. Sales score 8/10. 7 concorrentes BH mapeados. Marca consolidada (navy/vermelho/verde + monograma TT + tagline VISTA SUA EMPRESA COMO ELA MERECE)."
     }
   },
-  "started_at": "2026-04-08T23:11:45.204031",
-  "completed_at": "2026-04-08T23:25:31.636196"
+  "started_at": "2026-04-12T13:40:27.456801",
+  "completed_at": "2026-04-12T14:09:41.766451"
 }

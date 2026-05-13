@@ -1,8 +1,6 @@
 import { useState, useEffect } from 'react'
 
-const BLOB_ID = '019d4a68-d250-7ddd-ad2b-f3f495f47502'
-const JSONBLOB_URL = `https://jsonblob.com/api/jsonBlob/${BLOB_ID}`
-const API_URL = `https://api.allorigins.win/raw?url=${encodeURIComponent(JSONBLOB_URL)}`
+const API_URL = '/api/content'
 
 // Default content (fallback if fetch fails)
 const defaults = {
@@ -18,7 +16,7 @@ const defaults = {
     city: "Florianópolis",
     state: "SC",
     cep: "88062-000",
-    booking_url: "http://contate.me/ancoradoragenda",
+    booking_url: "https://wa.me/5548988397456",
     instagram: "barbeariaancorador",
     instagram_owner: "sucatabarber",
     founded: "2024"
@@ -34,7 +32,7 @@ const defaults = {
     title: "Barbearia de Verdade",
     subtitle: "Tradição, estilo e amizade na Ilha da Magia",
     cta_text: "Agende seu horário",
-    cta_url: "http://contate.me/ancoradoragenda"
+    cta_url: "https://wa.me/5548988397456"
   },
   about: {
     title: "Nossa Viagem",
@@ -126,12 +124,16 @@ export function useContent() {
  * This works from production domains and admin tools, but may fail on localhost.
  */
 export async function saveContent(data) {
-  const res = await fetch(JSONBLOB_URL, {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(data)
-  })
-  return res.ok
+  try {
+    const res = await fetch(API_URL, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    })
+    return res.ok
+  } catch {
+    return false
+  }
 }
 
-export { defaults, BLOB_ID, JSONBLOB_URL as API_URL }
+export { defaults, API_URL }

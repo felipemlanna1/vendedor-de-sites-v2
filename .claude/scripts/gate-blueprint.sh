@@ -54,7 +54,7 @@ CHOSEN_FONTS=$(grep -i '@fontsource' "$MAPA" 2>/dev/null | sed 's/.*@fontsource\
 if [ -n "$CHOSEN_FONTS" ]; then
   BANNED_FONTS=""
   for f in $(ls -td "$BASE"/sites/*/src/main.jsx 2>/dev/null | head -3); do
-    BANNED_FONTS="$BANNED_FONTS $(grep '@fontsource' "$f" 2>/dev/null | sed 's/.*@fontsource\///' | sed "s/[/\"';].*//" | tr '[:upper:]' '[:lower:]')"
+    BANNED_FONTS="$BANNED_FONTS $(grep '@fontsource' "$f" 2>/dev/null | sed 's/.*@fontsource\///' | sed "s/[/\"';].*//" | tr '[:upper:]' '[:lower:]' || true)"
   done
   for font in $CHOSEN_FONTS; do
     if echo "$BANNED_FONTS" | grep -qw "$font" 2>/dev/null; then

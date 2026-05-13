@@ -8,17 +8,38 @@ import { Instagram } from 'lucide-react'
 gsap.registerPlugin(ScrollTrigger)
 
 const IMAGES = [
-  { src: '/images/sucata/portrait-classic.webp', alt: 'Bruno Sucata - barbeiro clássico na Barbearia Ancorador Florianópolis', span: 'row-span-2' },
-  { src: '/images/corte-classico-1.jpg', alt: 'Corte clássico masculino na Barbearia Ancorador Lagoa da Conceição', span: '' },
-  { src: '/images/posts/post-2.jpg', alt: 'Sucata cortando cabelo na Barbearia Ancorador', span: '' },
-  { src: '/images/posts/post-6.jpg', alt: 'Cliente com corte fresco na Barbearia Ancorador Florianópolis', span: '' },
-  { src: '/images/corte-classico-4.jpg', alt: 'Corte clássico pompadour na barbearia clássica Florianópolis', span: 'row-span-2' },
-  { src: '/images/sucata/work-4.webp', alt: 'Corte Black Power na Barbearia Ancorador Lagoa da Conceição', span: '' },
-  { src: '/images/posts/post-7.jpg', alt: 'Barbering clássico com capa listrada na Ancorador', span: '' },
-  { src: '/images/sucata/work-5.webp', alt: 'Interior da Barbearia Ancorador com produtos premium', span: '' },
-  { src: '/images/corte-classico-2.jpg', alt: 'Corte moderno masculino barbearia Lagoa da Conceição Floripa', span: '' },
-  { src: '/images/corte-classico-3.jpg', alt: 'Barba alinhada na Barbearia Ancorador Florianópolis', span: '' },
+  { type: 'image', src: '/images/abordo/img-2.jpeg', alt: 'Barbearia Ancorador — momento capturado', span: 'row-span-2' },
+  { type: 'video', src: '/images/abordo/vid-1.mp4', alt: 'Video da Barbearia Ancorador', span: '' },
+  { type: 'video', src: '/images/abordo/vid-2.mp4', alt: 'Video da Barbearia Ancorador', span: '' },
+  { type: 'video', src: '/images/abordo/vid-3.mp4', alt: 'Video da Barbearia Ancorador', span: 'row-span-2' },
+  { type: 'video', src: '/images/abordo/vid-4.mp4', alt: 'Video da Barbearia Ancorador', span: '' },
+  { type: 'video', src: '/images/abordo/vid-5.mp4', alt: 'Video da Barbearia Ancorador', span: '' },
+  { type: 'video', src: '/images/abordo/vid-6.mp4', alt: 'Video da Barbearia Ancorador', span: '' },
+  { type: 'video', src: '/images/abordo/vid-7.mp4', alt: 'Video da Barbearia Ancorador', span: '' },
+  { type: 'video', src: '/images/abordo/vid-8.mp4', alt: 'Video da Barbearia Ancorador', span: '' },
 ]
+
+function MediaItem({ item }) {
+  if (item.type === 'video') {
+    return (
+      <video
+        src={item.src}
+        controls
+        preload="metadata"
+        playsInline
+        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105 bg-black"
+      />
+    )
+  }
+  return (
+    <img
+      src={item.src}
+      alt={item.alt}
+      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+      loading="lazy"
+    />
+  )
+}
 
 export default function Gallery({ content }) {
   const { t } = useTranslation()
@@ -87,12 +108,7 @@ export default function Gallery({ content }) {
               whileHover={{ scale: 1.02 }}
               transition={{ duration: 0.3 }}
             >
-              <img
-                src={img.src}
-                alt={img.alt}
-                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                loading="lazy"
-              />
+              <MediaItem item={img} />
               {/* Gold glow on hover */}
               <div
                 className="absolute inset-0 rounded-sm border-2 border-transparent transition-all duration-300 group-hover:border-[var(--color-primary)]"
@@ -117,12 +133,7 @@ export default function Gallery({ content }) {
               whileTap={{ scale: 0.97 }}
             >
               <div className="aspect-square">
-                <img
-                  src={img.src}
-                  alt={img.alt}
-                  className="w-full h-full object-cover"
-                  loading="lazy"
-                />
+                <MediaItem item={img} />
               </div>
             </motion.div>
           ))}

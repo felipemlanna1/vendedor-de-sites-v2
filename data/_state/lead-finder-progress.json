@@ -1,66 +1,74 @@
 {
-  "current_phase": 3,
-  "nicho": "advogado",
-  "cidade": "Florianópolis/SC",
-  "limite": 5,
+  "current_phase": 6,
+  "nicho": "endocrinologista",
+  "cidade": "Brasil (todo)",
+  "limite": 20,
   "filtros": {
-    "sem_site": true,
-    "max_posts": 300,
-    "excluir": [
-      "escritorio",
-      "associados",
-      "sociedade",
-      "empresa"
-    ]
+    "min_followers": 100000,
+    "individual_only": true,
+    "reject_clinics": true,
+    "reject_brands": true,
+    "country": "Brasil"
   },
-  "queries": [
-    "site:instagram.com \"advogada\" \"florianopolis\"",
-    "site:instagram.com \"advogada\" \"floripa\"",
-    "site:instagram.com \"advogado\" \"florianópolis\"",
-    "site:instagram.com \"OAB/SC\" \"florianopolis\"",
-    "site:instagram.com \"advocacia\" \"floripa\"",
-    "site:instagram.com \"direito\" \"advogada\" \"SC\"",
-    "site:instagram.com \"advogada\" \"santa catarina\"",
-    "site:instagram.com \"OAB\" \"florianopolis\" advogada"
-  ],
+  "queries": [],
   "candidates": [
-    "aymmeoliver",
-    "vivianepacheco.advogada",
-    "cassiano789",
-    "advbeatrizmedeiros",
-    "isabellahubler",
-    "manuellamazzocco",
-    "claudia_prudencioo",
-    "franciele.caetano",
-    "raquel.rota.adv",
-    "karirezin",
-    "sofia_csg",
-    "thaliane.duarte",
-    "dricalvo",
-    "abigailccosta",
-    "paulafariasadvocacia",
-    "gabrielabrandao.adv",
-    "amarianasalum",
-    "alinemoreiraadvogada",
-    "danielaalbino.adv",
-    "leandrocanavarros"
+    "rodrigobomeny",
+    "tassianealvarenga",
+    "endocrinorenke",
+    "drajrenault",
+    "dr.mikaellpacheco",
+    "dr.ronniel_rocha",
+    "drjorgeyamamoto"
   ],
-  "validated": [],
-  "leads_found": 0,
+  "validated": [
+    "drhusseinawada",
+    "endocrinologiaemdia",
+    "fxmed",
+    "drapaulapires",
+    "gustavoendocrino",
+    "dra_anapriscilasoggia",
+    "drbrunohalpern",
+    "rodrigobomeny",
+    "tassianealvarenga",
+    "endocrinorenke",
+    "isabelabussade"
+  ],
+  "leads_found": 12,
   "api_calls": 0,
-  "csv_path": "",
+  "csv_path": "data/leads/leads_endocrinologista_brasil_100k.csv",
+  "known_seeds": [
+    "drhusseinawada",
+    "endocrinologiaemdia",
+    "fxmed",
+    "drapaulapires",
+    "gustavoendocrino",
+    "dra_anapriscilasoggia"
+  ],
   "phases": {
     "phase_1": {
       "status": "complete",
-      "result": "8 queries geradas, 0 leads no cache, meta=5"
+      "result": "30 queries geradas, 6 seeds com 100k+, faltam ~14"
     },
     "phase_2": {
       "status": "complete",
-      "result": "20 candidatos unicos apos dedup e exclusao de escritorios"
+      "result": "7 candidatos para validacao, 6 seeds excluidos"
     },
     "phase_3": {
-      "status": "failed",
-      "result": "Playwright MCP nao disponivel nesta sessao"
+      "status": "complete",
+      "result": "Validacao via WebSearch/sites profissionais, sem Playwright"
+    },
+    "phase_4": {
+      "status": "complete",
+      "result": "11 validados 100k+ (6 seeds + 5 novos), 2 pendentes"
+    },
+    "phase_5": {
+      "status": "complete",
+      "result": "1 novo candidato (drajrenault), ecossistema completamente mapeado"
+    },
+    "phase_6": {
+      "status": "complete",
+      "result": "12 endocrinologistas 100k+ confirmados, CSV salvo"
     }
-  }
+  },
+  "completed_at": "2026-04-16T11:46:28.371161"
 }

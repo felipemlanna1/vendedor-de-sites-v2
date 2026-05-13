@@ -91,7 +91,7 @@ export default function Captain({ content }) {
             <div className="relative overflow-hidden">
               <img
                 ref={imageRef}
-                src="/images/sucata/portrait-classic.webp"
+                src="/images/capitao-bruno.jpeg"
                 alt="Bruno 'Sucata' — Capitão da Ancorador"
                 className="w-full h-auto max-h-[600px] object-cover"
                 loading="lazy"

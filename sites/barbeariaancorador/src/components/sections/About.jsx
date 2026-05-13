@@ -114,8 +114,8 @@ export default function About({ content }) {
               <div className="absolute -top-3 -right-3 md:-top-4 md:-right-4 w-full h-full border border-[var(--color-primary)] pointer-events-none opacity-40" />
               <div className="relative overflow-hidden" style={{ background: 'var(--color-background)' }}>
                 <img
-                  src="/images/navio-golden.jpg"
-                  alt="Navio clássico navegando em mar dourado — Nossa Viagem"
+                  src="/images/nossa-viagem.jpeg"
+                  alt="Interior da Barbearia Ancorador — Nossa Viagem"
                   className="about-ship w-full aspect-[4/3] object-cover"
                   loading="lazy"
                 />

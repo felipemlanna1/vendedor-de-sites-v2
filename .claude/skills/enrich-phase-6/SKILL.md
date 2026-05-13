@@ -109,6 +109,61 @@ O Google Images renderiza thumbnails como **base64 inline** e guarda as URLs rea
 
 ---
 
+### B.0 — Profile Pic (OBRIGATORIO — fazer ANTES de qualquer outra captura)
+
+1. Navegar para `https://www.instagram.com/{username}/`
+2. `browser_evaluate` para extrair a URL da foto de perfil em alta resolucao:
+   - Buscar `img` com alt contendo "perfil" e `naturalWidth >= 150`
+   - OU extrair do HTML shared data: `profile_pic_url_hd`
+3. Baixar via `curl` para `data/enrichment/{slug}/logo/profile-pic.jpg`
+4. **CLAUDE DEVE LER A IMAGEM** (Read tool) e descrever:
+   - O que e? (logo, foto pessoal, ilustracao, texto com tipografia)
+   - Cores predominantes (preto/branco, colorido, tons quentes/frios)
+   - Se e logo: descrever o simbolo/forma/tipografia
+   - Se tem fundo branco/colorido: processar versao invertida (Python PIL `ImageOps.invert`) para uso em fundo escuro
+5. Salvar como data_point `category: "images"`, `tipo: "profile_pic"`
+
+**IMPORTANTE:** Muitos clientes usam a profile pic como LOGO OFICIAL. Se for logo, criar duas variantes:
+- `profile-pic.jpg` (original)
+- `logo-white.png` (invertida, fundo transparente, para fundos escuros)
+
+### B.0a — Analise de Padroes Visuais do Grid (OBRIGATORIO)
+
+APOS scrollar o grid e antes de abrir posts individuais:
+
+1. **Tirar screenshot do grid** (`browser_take_screenshot` do perfil scrollado mostrando 12-18 posts)
+2. **Ler o screenshot** (Read tool) e analisar:
+   - Existe padrao alternado? (ex: foto-foto-card tipografico, cor-BW-cor)
+   - Paleta predominante? (warm, cool, B&W, mista)
+   - Fotos sao tratadas? (cor natural, grayscale, sepia, saturadas)
+   - Existe template recorrente? (cards com fundo preto + texto branco, por ex)
+   - Proporcao fotos vs videos vs carousels vs reels
+3. **Abrir 3-5 posts individuais** (variados: fotos + cards tipograficos se existirem) e **tirar screenshot de cada**
+4. **Ler cada screenshot** e documentar:
+   - Tipografia em cards: serif vs sans, peso, caixa (upper/mixed), tracking
+   - Alinhamento do texto (centrado, left, right)
+   - Elementos recorrentes (logo no topo, CTA no rodape, bordas, filtros)
+   - Tom fotografico (studio, natural, editorial, casual, B&W)
+5. Salvar como data_point:
+```json
+{
+  "category": "brand_voice",
+  "label": "Instagram visual identity analysis",
+  "value": "descricao resumida",
+  "detail": {
+    "grid_pattern": "alternado foto/card tipografico",
+    "color_palette": "preto puro + branco + warm studio tones",
+    "typography_style": "sans-serif bold uppercase com italic accent",
+    "photo_treatment": "cor natural, sem filtro",
+    "recurring_template": "fundo preto + texto branco + logo topo + CTA italico rodape"
+  },
+  "source_type": "briefing",
+  "source_name": "instagram_visual_analysis"
+}
+```
+
+**POR QUE ISSO IMPORTA:** O site-builder (Phase 3a) usa essa analise como RESTRICAO. Se voce nao capturar os padroes visuais, o builder vai inventar uma estetica que contradiz a identidade real do cliente (ex: usar serif quando o cliente usa sans, aplicar grayscale quando fotos sao coloridas, inventar paleta copper quando a marca e preto/branco).
+
 ### B.1 Google Images → Extrair LINKS de paginas (NAO imagens)
 
 Navegue no Google Images para encontrar links de POSTS e PERFIS:
@@ -399,11 +454,187 @@ IMAGENS CAPTURADAS NESTA FASE:
   Total novos: X | Total acumulado: Y
 ```
 
+---
+
+## ETAPA E — Download de Videos (Reels Instagram via yt-dlp)
+
+Se o perfil tem reels (URLs com `/reel/` coletadas na Etapa B), baixar os videos para uso no site.
+
+### E.1 Verificar/instalar yt-dlp + ffmpeg
+```bash
+which yt-dlp || brew install yt-dlp ffmpeg
+yt-dlp --version
+```
+
+### E.2 Coletar URLs de reels do grid
+
+Usar o scroll cumulativo da Etapa B.3 ou o thumbnails.json se ja salvo:
+```bash
+# Se tem thumbnails.json com posts tipados:
+jq -r '.posts[] | select(.type == "reel") | .href | capture("/reel/(?<c>[^/]+)") | .c' \
+  data/enrichment/{slug}/thumbnails.json > reel_codes.txt
+
+# OU se so tem lista de URLs, filtrar reels:
+grep "/reel/" post_urls.txt | sed 's|.*/reel/||;s|/||' > reel_codes.txt
+```
+
+### E.3 Download em paralelo (max 4 simultaneos)
+```bash
+mkdir -p data/enrichment/{slug}/videos
+cat reel_codes.txt | xargs -P 4 -I {} yt-dlp -q --no-warnings --no-progress \
+  -o "data/enrichment/{slug}/videos/reel_{}.%(ext)s" \
+  "https://www.instagram.com/{username}/reel/{}/"
+```
+
+**yt-dlp automaticamente:**
+- Detecta o formato otimo (1080p/720p/540p)
+- Usa ffmpeg para muxar video + audio em MP4
+- Resolve DASH segmentation (video-only + audio-only → MP4 final)
+
+### E.4 Limites
+- Se perfil tem > 50 reels, baixar apenas os 30 mais recentes
+- Se yt-dlp falhar (rate limit Instagram), registrar no report e continuar com thumbnails
+- NAO baixar reels de perfis que NAO sao do cliente (tagged posts de @outrousuario)
+- Se for perfil da MARCA (ex: @cervusbarbearia), baixar so os 15 top (referencia visual)
+
+### E.5 Data point
+```json
+{
+  "category": "media",
+  "label": "Videos (reels) do Instagram",
+  "value": "30 videos MP4 (232MB)",
+  "detail": {
+    "path": "data/enrichment/{slug}/videos/",
+    "total": 30,
+    "tool": "yt-dlp",
+    "quality": "auto (1080p preferred)",
+    "format": "MP4 H.264 + AAC muxed"
+  },
+  "source_type": "briefing",
+  "source_name": "yt-dlp"
+}
+```
+
+### E.6 Captura de captions (legendas) dos posts
+
+Para TODOS os posts (nao so reels), capturar captions via fetch() dentro da pagina logada:
+
+```javascript
+// Dentro do browser_evaluate, apos login:
+const res = await fetch('/p/{shortcode}/', { credentials: 'include' });
+const html = await res.text();
+const desc = html.match(/<meta property="og:description" content="([^"]+)"/);
+// Parse: "X likes, Y comments - user no Date: \"caption\"."
+```
+
+Salvar as captions em `data/enrichment/{slug}/captions.json`. Sao fonte de copy para o site.
+
+---
+
+---
+
+## ETAPA F — Vision Analysis Per-Image (OBRIGATORIO)
+
+Apos baixar TODAS as imagens (Etapas A-E completas), Claude precisa **abrir cada imagem com Read tool** e produzir um manifesto semantico. Sem isso, o site-builder atribui imagens por filename (heuristica burra) e a maioria das imagens fica orfa.
+
+### F.1 Iterar imagens baixadas
+
+Lista todos os arquivos de imagem:
+```bash
+find data/enrichment/{slug}/ -type f \( -name "*.jpg" -o -name "*.jpeg" -o -name "*.png" -o -name "*.webp" \) -size +5k
+```
+
+Pra cada arquivo, fazer:
+```
+Read: data/enrichment/{slug}/{path-to-image}
+```
+
+A Read tool entrega a imagem visualmente pro Claude. **NAO pular**: cada imagem MUST ser aberta individualmente.
+
+### F.2 Tagging semantico por imagem
+
+Apos abrir cada imagem, escrever um objeto JSON com TAGS DERIVADAS DO QUE VOCE REALMENTE VE NA IMAGEM (nao do filename):
+
+```json
+{
+  "file": "post-hero-8.jpg",
+  "size_kb": 142,
+  "content_type": "interior_atmospheric|portrait|process_at_work|community_group|product|texture|logo|exterior|other",
+  "subjects": ["barbearia", "cadeira de couro", "iluminacao quente", "espelho"],
+  "people_count": 0,
+  "people_age_estimate": "n/a|child|young_adult|adult|elderly",
+  "tone": "warm|cool|neutral|mixed",
+  "lighting": "low|natural|studio|golden_hour|harsh",
+  "color_palette": ["#3a2515", "#a08050", "#1c1410"],
+  "has_text_overlay": false,
+  "text_content_if_any": null,
+  "is_logo_or_brand_mark": false,
+  "looks_professional": true,
+  "looks_staged_or_candid": "candid",
+  "best_use_case": "S1 hero background — atmospheric tavern interior",
+  "do_not_use_for": ["portrait section", "service catalog"],
+  "recommended_sections": ["s1", "s2_background"],
+  "fingerprint_summary": "Dark wood barbershop interior, leather chair, warm low light, no people"
+}
+```
+
+**Regras de tagging:**
+- `content_type` deve ser UMA das categorias listadas, baseado no conteudo principal
+- `recommended_sections` use slugs genericos: `s1` (hero/opening), `s2` (about/portrait), `s3` (services/process), `s4` (social proof/community), `s5` (contact/closing). O builder mapeia depois pra Section Purpose Map real.
+- Se a imagem tem play button overlay (Reel thumbnail), `content_type: "video_thumbnail_with_overlay"` E `do_not_use_for` deve incluir `"any direct rendering"` — descartar visualmente, mas registrar que existe video correspondente
+- Se a imagem e claramente o LOGO da marca (simbolo + tipografia, fundo neutro), `is_logo_or_brand_mark: true` E `recommended_sections: ["s1_seal", "s5_seal", "navbar"]`
+- Se a imagem tem 1 pessoa em pose de retrato (rosto centralizado), `content_type: "portrait"` E `recommended_sections: ["s2"]`
+- Se mostra trabalho em andamento (maos no produto/cliente), `content_type: "process_at_work"` E `recommended_sections: ["s3"]`
+- Se mostra grupo (2+ pessoas interagindo), `content_type: "community_group"` E `recommended_sections: ["s4"]`
+
+### F.3 Salvar manifesto
+
+```bash
+mkdir -p data/enrichment/{slug}/
+# Escrever todos os objetos como array JSON em:
+data/enrichment/{slug}/images-manifest.json
+```
+
+Schema final:
+```json
+{
+  "version": 1,
+  "lead_slug": "{slug}",
+  "generated_at": "ISO8601",
+  "vision_analyzer": "claude-via-read-tool",
+  "total_analyzed": N,
+  "entries": [ ... objetos da F.2 ... ]
+}
+```
+
+### F.4 Salvar tambem como data_point
+
+```json
+{
+  "category": "images",
+  "label": "Vision analysis manifest (per-image semantic tags)",
+  "value": "data/enrichment/{slug}/images-manifest.json",
+  "detail": { "total_analyzed": N, "categories_distribution": {...} },
+  "source_type": "briefing",
+  "source_name": "Claude vision (Read tool)"
+}
+```
+
+### F.5 Reels videos: cross-reference
+
+Se Etapa E baixou reels MP4, adicionar entrada por video tambem (mesmo schema, com `content_type: "video_reel"` e `file` apontando pro MP4). Os videos aparecem no manifesto junto com as imagens — Phase 4 do build-site usa pra decidir onde embedar vídeo background.
+
+---
+
 ## CRITERIO DE CONCLUSAO
 - Etapa A executada: WebSearch + WebFetch + coleta de links de posts
 - Etapa B executada: Playwright navegou nos posts e extraiu og:image (se disponivel)
+- **B.0: Profile pic capturada e ANALISADA visualmente (Read tool)**
+- **B.0a: Analise visual do grid documentada (padroes, paleta, tipografia)**
 - NAO tentou extrair URLs de imagem do Google Images DOM (armadilha!)
 - URLs validadas (pertencem ao lead correto)
 - Deduplicadas contra fases anteriores
 - Classificadas por tipo
+- **Etapa E: Videos (reels) baixados via yt-dlp (se perfil tem reels)**
+- **Etapa F: Vision analysis per-image executada, images-manifest.json gerado**
 - Pelo menos 1 imagem capturada (ou "nenhuma encontrada" registrado explicitamente)

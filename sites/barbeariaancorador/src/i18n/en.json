@@ -9,7 +9,8 @@
     "book": "Book Now"
   },
   "hero": {
-    "scroll": "Scroll to board"
+    "scroll": "Scroll to board",
+    "welcome": "Welcome aboard."
   },
   "about": {
     "title": "Our Voyage",
@@ -34,7 +35,8 @@
     "combo": "Combo",
     "promoLabel": "Promo",
     "promo": "10% off on your first cut",
-    "bookCta": "Book via WhatsApp"
+    "bookCta": "Book via WhatsApp",
+    "scrollHint": "Scroll to explore the ritual"
   },
   "products": {
     "label": "Official Reseller",

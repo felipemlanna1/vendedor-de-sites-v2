@@ -1,14 +1,14 @@
-# Phase 1 - Parse & Detect Niche Report — enrich-lead — giovana-rafael
+# Phase 1 - Parse & Detect Report — enrich-lead — giovana-rafael
 
 ## Resultado
-Nome: Giovana Rafael | Cidade: MG | Nicho: arquiteta | Estrategia: generic | Source: instagram | Instagram: giovanarafael.arquitetura | 1183 seguidores, 97 posts, LinkTree na bio, sem site real
+Nome, cidade, nicho detectados. Strategy: generic (arquiteta)
 
 ## Self-Check
-- [x] Parametros obrigatorios parseados (nome, cidade): PASS
-- [x] Nicho mapeado para estrategia generic: PASS
-- [x] State file atualizado: PASS
-- [x] Instagram username registrado: PASS
+- [x] Nome parseado: Giovana Rafael: PASS
+- [x] Cidade identificada: São Lourenço, MG: PASS
+- [x] Nicho detectado: arquiteta: PASS
+- [x] Strategy definida: generic: PASS
 
 Overall: PASS
 
-Generated: 2026-04-08T00:16:12Z
+Generated: 2026-04-10T12:45:04Z
