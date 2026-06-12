@@ -32,11 +32,29 @@ PARAMETROS:
   --sem-site             So contas sem site na bio
   --limite N             Max leads desejados (default: 10)
 
+  MODO INFLUENCER (inverte o scoring — alvo = criadora, nao negocio):
+  --modo influencer      Ativa scoring de influencer (ver research/influencer-*.md)
+  --min-seguidores N     Gate rigido: descarta abaixo de N
+  --max-seguidores N     Gate rigido: descarta acima de N
+  --genero F             Filtra/infere genero (mulher)
+  --faixa-idade "35-50"  Infere faixa etaria por foto+bio (nao e campo do IG)
+  --regiao "Sul,Sudeste" Restringe regiao (verificada por cidade na bio)
+
 EXEMPLOS:
   /lead-finder --nicho "psicologo" --cidade "Florianopolis"
   /lead-finder --nicho "dentista" --cidade "BH" --max-idade-conta 90 --sem-site
   /lead-finder --perfil-exemplo @psicologa.karen --sem-site
+  /lead-finder --modo influencer --nicho "maternidade" --regiao "Sul,Sudeste" \
+               --min-seguidores 8000 --max-seguidores 50000 --genero F \
+               --faixa-idade "35-50" --limite 100
 ========================================
+
+NOTA MODO INFLUENCER:
+  Quando --modo influencer estiver ativo, as fases 1 e 4 usam o scoring de
+  research/influencer-mae-sul-sudeste.md (gate de seguidores + nicho + regiao,
+  e curadoria de idade/genero). Idade/genero NAO sao campos da API — sao
+  inferidos por foto de perfil + bio. Para CADA perfil em duvida, marcar
+  status=REVISAR E buscar +2 candidatos para repor a meta.
 ```
 
 Agora execute:

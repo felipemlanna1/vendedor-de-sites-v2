@@ -19,6 +19,16 @@ Extraia:
 - `--so-comercial` → so contas Business/Creator
 - `--sem-site` → so sem site na bio
 - `--limite N` → max leads desejados (default: 10)
+- `--modo influencer` → ativa MODO INFLUENCER (queries + scoring de criadora)
+- `--min-seguidores N` / `--max-seguidores N` → gate de faixa (modo influencer)
+- `--regiao "Sul,Sudeste"` / `--genero F` / `--faixa-idade "35-50"` → modo influencer
+
+> **MODO INFLUENCER**: se `--modo influencer`, salve em `filtros.modo="influencer"`
+> e gere queries cruzando **cidades de S/SE** × **keywords de bio materna**
+> (banco completo em `research/influencer-mae-sul-sudeste.md`). Ex.:
+> `site:instagram.com "maternidade real" "curitiba"`,
+> `site:instagram.com "mãe de adolescente" "porto alegre"`. Cache/CSV =
+> `leads/influencers_mae_sul_sudeste.csv`. Pule a logica de nicho-profissional padrao.
 
 ## 1.2 Gerar queries inteligentes
 

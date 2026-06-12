@@ -156,7 +156,22 @@ Dos 3 posts, extraia:
 - **newest_post_date**: data do post mais recente
 - **Fotos HD**: og:image de cada post
 
-### 4.7 Scoring (mesma formula do MCP atual)
+### 4.7 Scoring
+
+> **MODO INFLUENCER** — se o state tiver `filtros.modo == "influencer"`, NAO use
+> a formula abaixo. Use o scoring de `research/influencer-mae-sul-sudeste.md`:
+> - **Gate rigido** (reprova = DESCARTE): `followers < min_seguidores` OU
+>   `followers > max_seguidores`; conta de loja/marca/meme/agregador; nicho
+>   nao-materno; regiao fora de S/SE confirmada.
+> - **Score (0–10)**: +3 regiao S/SE explicita; +2 sinais de idade 35–50
+>   (filho adolescente, "depois dos 40"); +2 faixa 12k–35k; +1 contato na bio;
+>   +1 ativa (<30d); +1 nicho materno + linguagem de mulher.
+> - **Classificacao**: >=7 QUENTE, >=4 MORNO, senao REVISAR.
+> - **Idade/genero em duvida** → `status=REVISAR` E buscar +2 candidatos
+>   (regra do cliente para nao perder ritmo ate a meta).
+> Salve no CSV `leads/influencers_mae_sul_sudeste.csv`. Pule 4.8 padrao, va a 4.9.
+
+#### Scoring padrao (vender site) — mesma formula do MCP atual
 
 Calcule o score baseado nos dados extraidos:
 

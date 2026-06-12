@@ -13,3 +13,7 @@ sites/*/dist/
 
 # Playwright MCP logs (may capture secrets/session data)
 .playwright-mcp/
+
+# Playwright browser profiles, macOS junk
+.pw_profile/
+.DS_Store
